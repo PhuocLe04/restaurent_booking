@@ -1,0 +1,336 @@
+﻿@model restaurant_booking.data.Reservation
+@{
+    ViewData["Title"] = "Reservavtion";
+}
+
+<style>
+    /* Container Styles */
+    .container {
+        padding: 60px 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1a1a1a, #2a2a2a);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Section Title */
+    .section-title h2 {
+        color: #cda45e;
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 40px;
+        text-shadow: 0 0 8px rgba(198, 153, 99, 0.3);
+    }
+
+    /* Form Container */
+    .form-container {
+        background: rgba(35, 35, 35, 0.95);
+        border-radius: 12px;
+        padding: 2rem;
+        border: 1px solid rgba(198, 153, 99, 0.2);
+        max-width: 600px;
+        width: 100%;
+    }
+
+    /* Form Group */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        color: #d1d1d1;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    /* Form Inputs */
+    .form-control {
+        background-color: #2a2a2a;
+        color: #ffffff;
+        border: 1px solid rgba(198, 153, 99, 0.5);
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+        width: 100%;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #c69963;
+        box-shadow: 0 0 5px rgba(198, 153, 99, 0.3);
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: #a0a0a0;
+        font-style: italic;
+    }
+
+    /* Select Dropdown */
+    .form-control[type="datetime-local"],
+    .form-control[asp-for="UserId"],
+    .form-control[asp-for="TableId"],
+    .form-control[asp-for="ServiceId"] {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        padding-right: 2rem;
+        cursor: pointer;
+        background-image: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1rem;
+    }
+
+    /* Readonly Input */
+    .form-control[readonly] {
+        background-color: #3a3a3a;
+        opacity: 0.8;
+    }
+
+    /* Textarea */
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    /* Validation Errors */
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Alert for Model Errors */
+    .alert-danger {
+        background-color: rgba(220, 53, 69, 0.9);
+        color: #fff;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .alert-danger ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    /* Checkbox */
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-check-input {
+        width: 18px;
+        height: 18px;
+        accent-color: #c69963;
+        cursor: pointer;
+    }
+
+    .form-check-label {
+        color: #d1d1d1;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    /* Buttons */
+    .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-back,
+    .btn-primary {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 10px 20px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .btn-back {
+        background: transparent;
+        border: 1px solid #cda45e;
+        color: #cda45e;
+    }
+
+    .btn-back:hover {
+        background: rgba(198, 153, 99, 0.1);
+        color: #d1b068;
+        transform: translateY(-2px);
+    }
+
+    .btn-primary {
+        background: #cda45e;
+        border: none;
+        color: #1a1a1a;
+    }
+
+    .btn-primary:hover {
+        background: #d1b068;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(198, 153, 99, 0.3);
+    }
+</style>
+
+<section id="book-a-table" class="book-a-table section">
+    <div class="container">
+        <div class="section-title">
+            <h2>BOOK A TABLE</h2>
+        </div>
+
+        <div class="form-container">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="Create" method="post" class="reservation-form" id="reservationForm">
+                <!-- User Selection -->
+                <div class="form-group">
+                    <label for="userSelect">Booked By</label>
+                    <select id="userSelect" asp-for="UserId" class="form-control" required>
+                        <option value="" disabled selected>-- Select a user --</option>
+                        @foreach (var user in ViewBag.Users)
+                        {
+                            <option value="@user.Id">@user.FullName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="UserId" class="text-danger"></span>
+                </div>
+
+                <!-- Table Selection -->
+                <div class="form-group">
+                    <label for="tableSelect">Select Table</label>
+                    <select id="tableSelect" asp-for="TableId" class="form-control" required>
+                        <option value="" disabled selected>-- Select a table --</option>
+                        @foreach (var table in ViewBag.Tables)
+                        {
+                            <option value="@table.Id" data-capacity="@table.Capacity">
+                                Table @table.TableNumber (Capacity: @table.Capacity)
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="TableId" class="text-danger"></span>
+                </div>
+
+                <!-- Service Selection -->
+                <div class="form-group">
+                    <label for="serviceSelect">Select Service</label>
+                    <select id="serviceSelect" asp-for="ServiceId" class="form-control">
+                        <option value="" data-price="0">-- No service selected --</option>
+                        @foreach (var service in ViewBag.Services)
+                        {
+                            <option value="@service.Id" data-price="@service.Price">
+                                @service.Name - @service.Price.ToString("N0") VND
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="ServiceId" class="text-danger"></span>
+                </div>
+
+                <!-- Guest Count -->
+                <div class="form-group">
+                    <label for="numGuests">Number of Guests</label>
+                    <input type="number" id="numGuests" asp-for="NumGuests" class="form-control" min="1" value="1" readonly required />
+                    <span asp-validation-for="NumGuests" class="text-danger"></span>
+                </div>
+
+                <!-- Date and Time -->
+                <div class="form-group">
+                    <label for="reservationTime">Reservation Time</label>
+                    <input type="datetime-local" id="reservationTime" asp-for="ReservationTime" class="form-control" required />
+                    <span asp-validation-for="ReservationTime" class="text-danger"></span>
+                </div>
+
+                <!-- Special Request -->
+                <div class="form-group">
+                    <label for="specialRequest">Special Requests</label>
+                    <textarea id="specialRequest" asp-for="SpecialRequest" class="form-control" rows="4" placeholder="Enter any special requests (if any)"></textarea>
+                    <span asp-validation-for="SpecialRequest" class="text-danger"></span>
+                </div>
+
+                <!-- Order Food Option -->
+                <div class="form-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="orderFoodCheckbox" name="orderFood" value="true">
+                        <label class="form-check-label" for="orderFoodCheckbox">
+                            Order Food Now
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <a href="@Url.Action("Index", "TableAdmin")" class="btn-back">Back to List</a>
+                    <button type="submit" class="btn-primary">Create Reservation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Set the minimum time for ReservationTime to the current time
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        const reservationTimeInput = document.getElementById('reservationTime');
+        if (reservationTimeInput) {
+            reservationTimeInput.min = now.toISOString().slice(0, 16);
+        }
+
+        // Auto-fill number of guests based on table capacity
+        const tableSelect = document.getElementById("tableSelect");
+        if (tableSelect) {
+            tableSelect.addEventListener("change", function () {
+                const selectedOption = this.options[this.selectedIndex];
+                const capacity = selectedOption.getAttribute("data-capacity");
+                const guestInput = document.getElementById("numGuests");
+                if (guestInput) {
+                    guestInput.value = capacity || 1;
+                }
+            });
+        }
+
+        // Handle form submission
+        const reservationForm = document.getElementById("reservationForm");
+        if (reservationForm) {
+            reservationForm.addEventListener("submit", function (e) {
+                const orderFoodCheckbox = document.getElementById("orderFoodCheckbox");
+                if (!(orderFoodCheckbox && orderFoodCheckbox.checked)) {
+                    this.action = "@Url.Action("History", "Reservation")";
+                }
+                // If orderFood is checked, the controller will handle the redirect to Order/Create
+            });
+        }
+    });
+</script>

@@ -1,0 +1,182 @@
+﻿@model restaurant_booking.data.Reservation
+
+@{
+    ViewData["Title"] = "Reservation Details";
+}
+
+<style>
+    /* Container Styles */
+    .reservation-details-container {
+        padding: 2rem 1rem;
+        min-height: 100vh;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Header Styles */
+    .reservation-title {
+        font-family: 'Playfair Display', serif, Arial, sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #c69963;
+        text-align: center;
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+        text-shadow: 0 0 8px rgba(198, 153, 99, 0.3);
+        position: relative;
+    }
+
+    .reservation-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #c69963, transparent);
+    }
+
+    /* Card Styles */
+    .detail-card {
+        background: rgba(30, 30, 30, 0.95);
+        border-radius: 12px;
+        border: 1px solid rgba(198, 153, 99, 0.2);
+        width: 100%;
+        max-width: 600px;
+        padding: 2rem;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+
+    .detail-card.visible {
+        opacity: 1;
+    }
+
+    /* Detail Row Styles */
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(198, 153, 99, 0.2);
+        font-family: 'Poppins', sans-serif, Arial, sans-serif;
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        color: #e6e6e6;
+        font-weight: 500;
+        font-size: 1rem;
+        flex: 1;
+    }
+
+    .detail-value {
+        color: #e6e6e6;
+        font-weight: 400;
+        font-size: 1rem;
+        flex: 2;
+        text-align: right;
+    }
+
+    /* Status Badge Styles */
+    .status-badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-transform: capitalize;
+    }
+
+    .status-pending {
+        background: rgba(198, 153, 99, 0.2);
+        color: #c69963;
+    }
+
+    .status-confirmed {
+        background: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+    }
+
+    .status-cancelled {
+        background: rgba(217, 83, 79, 0.2);
+        color: #d9534f;
+    }
+
+    .status-completed {
+        background: rgba(108, 117, 125, 0.2);
+        color: #6c757d;
+    }
+
+    /* Back Button */
+    .back-button {
+        margin-top: 2rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: 'Poppins', sans-serif, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+        padding: 0.75rem 2rem;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #c69963, #a67c47);
+        color: #1a1a1a;
+        text-decoration: none;
+        transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .back-button:hover {
+        background: linear-gradient(90deg, #d4af37, #b5893e);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(198, 153, 99, 0.3);
+    }
+
+    .back-button i {
+        font-size: 1rem;
+    }
+</style>
+
+<div class="reservation-details-container">
+    <h2 class="reservation-title">Reservation Details</h2>
+
+    <div class="detail-card">
+        <div class="detail-row">
+            <div class="detail-label">Table Number</div>
+            <div class="detail-value">@Model.Table.TableNumber</div>
+        </div>
+        <div class="detail-row">
+            <div class="detail-label">Reservation Time</div>
+            <div class="detail-value">@Model.ReservationTime.ToString("MMMM dd, yyyy hh:mm tt")</div>
+        </div>
+        <div class="detail-row">
+            <div class="detail-label">Number of Guests</div>
+            <div class="detail-value">@Model.NumGuests</div>
+        </div>
+        <div class="detail-row">
+            <div class="detail-label">Special Requests</div>
+            <div class="detail-value">@(string.IsNullOrEmpty(Model.SpecialRequest) ? "None" : Model.SpecialRequest)</div>
+        </div>
+        <div class="detail-row">
+            <div class="detail-label">Status</div>
+            <div class="detail-value">
+                <span class="status-badge status-@Model.Status.ToLower()">@Model.Status</span>
+            </div>
+        </div>
+    </div>
+
+    <a asp-action="Index" class="back-button">
+        <i class="fas fa-arrow-left"></i> Back to Reservations
+    </a>
+</div>
+
+<script>
+    // Add visible class to card on page load to trigger opacity transition
+    document.addEventListener('DOMContentLoaded', () => {
+        const card = document.querySelector('.detail-card');
+        card.classList.add('visible');
+    });
+</script>

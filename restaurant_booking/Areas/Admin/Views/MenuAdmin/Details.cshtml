@@ -1,0 +1,181 @@
+﻿@model restaurant_booking.data.MenuItem
+
+@{
+    ViewData["Title"] = "Menu Item Details";
+}
+
+<style>
+    /* Container Styles */
+    .container {
+        padding: 60px 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1a1a1a, #2a2a2a);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Section Title */
+    .section-title h2 {
+        color: #cda45e;
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 40px;
+        text-shadow: 0 0 8px rgba(198, 153, 99, 0.3);
+    }
+
+    /* Details Container */
+    .details-container {
+        background: rgba(35, 35, 35, 0.95);
+        border-radius: 12px;
+        padding: 2rem;
+        border: 1px solid rgba(198, 153, 99, 0.2);
+        max-width: 600px;
+        width: 100%;
+    }
+
+    /* Item Name */
+    .item-name {
+        color: #d1d1d1;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+    /* Separator */
+    .separator {
+        border-top: 1px solid rgba(198, 153, 99, 0.3);
+        margin: 1.5rem 0;
+    }
+
+    /* Details List */
+    .details-list {
+        display: grid;
+        grid-template-columns: 1fr 3fr;
+        gap: 1rem;
+        color: #d1d1d1;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1rem;
+    }
+
+    .details-list dt {
+        font-weight: 500;
+        color: #cda45e;
+    }
+
+    .details-list dd {
+        margin: 0;
+    }
+
+    /* Image */
+    .menu-image {
+        max-width: 150px;
+        height: auto;
+        border-radius: 8px;
+        border: 1px solid rgba(198, 153, 99, 0.5);
+    }
+
+    /* Buttons */
+    .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-back,
+    .btn-edit {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 10px 20px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .btn-back {
+        background: transparent;
+        border: 1px solid #cda45e;
+        color: #cda45e;
+    }
+
+    .btn-back:hover {
+        background: rgba(198, 153, 99, 0.1);
+        color: #d1b068;
+        transform: translateY(-2px);
+    }
+
+    .btn-edit {
+        background: #cda45e;
+        border: none;
+        color: #1a1a1a;
+    }
+
+    .btn-edit:hover {
+        background: #d1b068;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(198, 153, 99, 0.3);
+    }
+</style>
+
+<section class="menu-item-details">
+    <div class="container">
+        <div class="section-title">
+            <h2>@ViewData["Title"]</h2>
+        </div>
+
+        <div class="details-container">
+            <h4 class="item-name">@Model.Name</h4>
+            <div class="separator"></div>
+
+            <dl class="details-list">
+                <dt>Description</dt>
+                <dd>@(Model.Description ?? "N/A")</dd>
+
+                <dt>Price</dt>
+                <dd>@(Model.Price % 1 == 0 ? Model.Price.ToString("N0") : Model.Price.ToString()) $</dd>
+
+                <dt>Category</dt>
+                <dd>@(Model.Category ?? "N/A")</dd>
+
+                <dt>Available</dt>
+                <dd>@(Model.Available == true ? "Yes" : "No")</dd>
+
+                <dt>Image</dt>
+                <dd>
+                    @if (!string.IsNullOrEmpty(Model.Image))
+                    {
+                        if (Model.Image.StartsWith("data:image"))
+                        {
+                            <img src="@Model.Image" alt="@Model.Name" class="menu-image" />
+                        }
+                        else if (Model.Image.StartsWith("http://") || Model.Image.StartsWith("https://"))
+                        {
+                            <img src="@Model.Image" alt="@Model.Name" class="menu-image" />
+                        }
+                        else
+                        {
+                            <img src="data:image/png;base64,@Model.Image" alt="@Model.Name" class="menu-image" />
+                        }
+                    }
+                    else
+                    {
+                        <span>No Image Available</span>
+                    }
+                </dd>
+            </dl>
+
+            <div class="button-group">
+                <a asp-action="Index" class="btn-back">Back to List</a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-edit">Edit</a>
+            </div>
+        </div>
+    </div>
+</section>

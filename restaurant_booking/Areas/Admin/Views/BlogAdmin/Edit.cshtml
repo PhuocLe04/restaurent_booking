@@ -1,0 +1,278 @@
+﻿@model restaurant_booking.data.Blog
+
+@{
+    ViewData["Title"] = "Edit Blog";
+}
+
+<style>
+    /* Container Styles */
+    .container {
+        padding: 60px 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1a1a1a, #2a2a2a);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Section Title */
+    .section-title h2 {
+        color: #cda45e;
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 40px;
+        text-shadow: 0 0 8px rgba(198, 153, 99, 0.3);
+    }
+
+    /* Form Container */
+    .form-container {
+        background: rgba(35, 35, 35, 0.95);
+        border-radius: 12px;
+        padding: 2rem;
+        border: 1px solid rgba(198, 153, 99, 0.2);
+        max-width: 600px;
+        width: 100%;
+    }
+
+    /* Form Group */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        color: #d1d1d1;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    /* Form Inputs */
+    .form-control {
+        background-color: #2a2a2a;
+        color: #ffffff;
+        border: 1px solid rgba(198, 153, 99, 0.5);
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+        width: 100%;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #c69963;
+        box-shadow: 0 0 5px rgba(198, 153, 99, 0.3);
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: #a0a0a0;
+        font-style: italic;
+    }
+
+    /* Textarea */
+    textarea.form-control {
+        resize: vertical;
+        min-height: 150px;
+    }
+
+    /* Custom File Upload */
+    .custom-file-upload {
+        position: relative;
+        width: 100%;
+    }
+
+    .custom-file-upload button {
+        width: 100%;
+        background: #2a2a2a;
+        border: 1px solid rgba(198, 153, 99, 0.5);
+        border-radius: 8px;
+        padding: 10px 15px;
+        color: #d1d1d1;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .custom-file-upload button:hover,
+    .custom-file-upload button:focus {
+        border-color: #c69963;
+        background: rgba(198, 153, 99, 0.1);
+        box-shadow: 0 0 5px rgba(198, 153, 99, 0.3);
+    }
+
+    .custom-file-upload button::after {
+        content: '📎';
+        font-size: 1rem;
+        color: #cda45e;
+    }
+
+    .custom-file-upload input[type="file"] {
+        display: none;
+    }
+
+    #fileName {
+        margin-top: 8px;
+        color: #a0a0a0;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.9rem;
+        font-style: italic;
+        display: block;
+        text-align: left;
+    }
+
+    /* Image Preview */
+    .image-preview {
+        margin-top: 10px;
+        max-width: 150px;
+        height: auto;
+        border-radius: 8px;
+        border: 1px solid rgba(198, 153, 99, 0.5);
+    }
+
+    .no-image {
+        color: #a0a0a0;
+        font-style: italic;
+        margin-top: 10px;
+        display: block;
+    }
+
+    /* Validation Errors */
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Buttons */
+    .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-back,
+    .btn-primary {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 10px 20px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .btn-back {
+        background: transparent;
+        border: 1px solid #cda45e;
+        color: #cda45e;
+    }
+
+    .btn-back:hover {
+        background: rgba(198, 153, 99, 0.1);
+        color: #d1b068;
+        transform: translateY(-2px);
+    }
+
+    .btn-primary {
+        background: #cda45e;
+        border: none;
+        color: #1a1a1a;
+    }
+
+    .btn-primary:hover {
+        background: #d1b068;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(198, 153, 99, 0.3);
+    }
+</style>
+
+<section class="edit-blog">
+    <div class="container">
+        <div class="section-title">
+            <h2>@ViewData["Title"]</h2>
+        </div>
+
+        <div class="form-container">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+
+                <!-- Title -->
+                <div class="form-group">
+                    <label asp-for="Title"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <!-- Content -->
+                <div class="form-group">
+                    <label asp-for="Content"></label>
+                    <textarea asp-for="Content" class="form-control"></textarea>
+                    <span asp-validation-for="Content" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Current Image</label>
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="data:image/png;base64,@Model.ImageUrl" alt="@(Model.Title ?? "Blog Image")" class="image-preview" style="max-width: 100%; height: auto;" />
+                    }
+                    else
+                    {
+                        <span class="no-image">No Image Available</span>
+                    }
+                </div>
+
+                <!-- Image File Upload -->
+                <div class="form-group">
+                    <label for="ImageFile">Upload New Image (optional)</label>
+                    <div class="custom-file-upload">
+                        <button type="button" onclick="document.getElementById('ImageFile').click()">Select Image</button>
+                        <input type="file" id="ImageFile" name="ImageFile" accept="image/*" onchange="updateFileName()" />
+                        <span id="fileName">No file chosen</span>
+                    </div>
+                </div>
+
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <a href="@Url.Action("Index", "BlogAdmin")" class="btn-back">Back to List</a>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+    function updateFileName() {
+        const input = document.getElementById('ImageFile');
+        const fileName = document.getElementById('fileName');
+        fileName.textContent = input.files.length > 0 ? input.files[0].name : 'No file chosen';
+    }
+</script>

@@ -1,0 +1,149 @@
+﻿@model IEnumerable<restaurant_booking.data.Blog>
+
+@{
+    ViewData["Title"] = "Blog List";
+}
+
+<style>
+    :root {
+    --bg-dark: #1a1a1a;
+    --primary-color: #f39c12;
+    --text-light: #b0b0b0;
+    --text-white: #ffffff;
+}
+
+.blog-container {
+    padding: 80px 0;
+    background-color: var(--bg-dark);
+    color: var(--text-white);
+}
+
+.page-title {
+    color: var(--primary-color);
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 30px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.blog-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+}
+
+.blog-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    padding: 25px;
+    border: 1px solid rgba(205, 164, 94, 0.1);
+    transition: all 0.3s ease;
+}
+
+.blog-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    border-color: rgba(205, 164, 94, 0.3);
+}
+
+.blog-item h3 {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.blog-item p {
+    color: var(--text-light);
+    font-size: 1rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.blog-detail {
+    max-width: 900px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    padding: 30px;
+    border: 1px solid rgba(205, 164, 94, 0.1);
+}
+
+.blog-detail h1 {
+    color: var(--primary-color);
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+.blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.blog-meta span {
+    display: flex;
+    align-items: center;
+}
+
+.blog-meta i {
+    color: var(--primary-color);
+    margin-right: 8px;
+    font-size: 1rem;
+}
+
+.blog-content {
+    color: var(--text-white);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+.blog-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin: 25px 0;
+    border: 1px solid rgba(205, 164, 94, 0.1);
+}
+
+.btn-back, .btn-read-more {
+    background-color: transparent;
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    padding: 8px 20px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.btn-back:hover, .btn-read-more:hover {
+    background-color: var(--primary-color);
+    color: var(--text-white);
+}
+
+</style>
+<div class="blog-container">
+    <h1 class="page-title">Blog List</h1>
+    <div class="blog-list">
+        @foreach (var blog in Model)
+        {
+            <div class="blog-item">
+                <h3>@blog.Title</h3>
+                <p>@(blog.Content.Length > 100 ? blog.Content.Substring(0, 100) + "..." : blog.Content)</p>
+                <a href="@Url.Action("Detail", "Blog", new { id = blog.Id })" class="btn-read-more">Read More</a>
+            </div>
+        }
+    </div>
+</div>

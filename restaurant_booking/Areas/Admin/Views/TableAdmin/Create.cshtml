@@ -1,0 +1,199 @@
+﻿@model restaurant_booking.data.Table
+
+@{
+    ViewData["Title"] = "Create Table";
+}
+
+<style>
+    /* Container Styles */
+    .container {
+        padding: 60px 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1a1a1a, #2a2a2a);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Section Title */
+    .section-title h2 {
+        color: #cda45e;
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 40px;
+        text-shadow: 0 0 8px rgba(198, 153, 99, 0.3);
+    }
+
+    /* Form Container */
+    .form-container {
+        background: rgba(35, 35, 35, 0.95);
+        border-radius: 12px;
+        padding: 2rem;
+        border: 1px solid rgba(198, 153, 99, 0.2);
+        max-width: 600px;
+        width: 100%;
+    }
+
+    /* Form Group */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        color: #d1d1d1;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    /* Form Inputs */
+    .form-control {
+        background-color: #2a2a2a;
+        color: #ffffff;
+        border: 1px solid rgba(198, 153, 99, 0.5);
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+        width: 100%;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #c69963;
+        box-shadow: 0 0 5px rgba(198, 153, 99, 0.3);
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: #a0a0a0;
+        font-style: italic;
+    }
+
+    /* Select Dropdown */
+    .form-control[asp-for="Status"] {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background: #2a2a2a url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBmaWxsPSIjY2RhNDVlIiBkPSJNMTIgN0w4IDEyTDEgN3oiLz48L3N2ZyA=") no-repeat right 10px center;
+        background-size: 12px;
+    }
+
+    .form-control[asp-for="Status"] option {
+        background-color: #2a2a2a;
+        color: #ffffff;
+    }
+
+    /* Validation Errors */
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Buttons */
+    .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-back,
+    .btn-primary {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 10px 20px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .btn-back {
+        background: transparent;
+        border: 1px solid #cda45e;
+        color: #cda45e;
+    }
+
+    .btn-back:hover {
+        background: rgba(198, 153, 99, 0.1);
+        color: #d1b068;
+        transform: translateY(-2px);
+    }
+
+    .btn-primary {
+        background: #cda45e;
+        border: none;
+        color: #1a1a1a;
+    }
+
+    .btn-primary:hover {
+        background: #d1b068;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(198, 153, 99, 0.3);
+    }
+</style>
+
+<section class="create-table">
+    <div class="container">
+        <div class="section-title">
+            <h2>@ViewData["Title"]</h2>
+        </div>
+
+        <div class="form-container">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="Create" method="post">
+                <!-- Table Number -->
+                <div class="form-group">
+                    <label asp-for="TableNumber"></label>
+                    <input asp-for="TableNumber" class="form-control" />
+                    <span asp-validation-for="TableNumber" class="text-danger"></span>
+                </div>
+
+                <!-- Capacity -->
+                <div class="form-group">
+                    <label asp-for="Capacity"></label>
+                    <input asp-for="Capacity" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="Capacity" class="text-danger"></span>
+                </div>
+
+                <!-- Status -->
+                <div class="form-group">
+                    <label asp-for="Status"></label>
+                    <select asp-for="Status" class="form-control">
+                        <option value="">Select status</option>
+                        <option value="Available">Available</option>
+                        <option value="Occupied">Occupied</option>
+                        <option value="Reserved">Reserved</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <a href="@Url.Action("Index", "TableAdmin")" class="btn-back">Back to List</a>
+                    <button type="submit" class="btn-primary">Create Table</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

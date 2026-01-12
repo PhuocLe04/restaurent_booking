@@ -1,0 +1,586 @@
+﻿@{
+    ViewData["Title"] = "Revenue Statistics";
+    var selectedMonths = ViewBag.SelectedMonths as List<int> ?? new List<int>();
+    var selectedYears = ViewBag.SelectedYears as List<int> ?? new List<int>();
+    var yearList = ViewBag.YearList as List<int> ?? new List<int>();
+    var monthlyRevenue = ViewBag.MonthlyRevenue as Dictionary<int, List<decimal>> ?? new Dictionary<int, List<decimal>>();
+    var colors = new[] { "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40" };
+}
+
+<style>
+    /* Main Container */
+    .admin-revenue-dashboard {
+        padding: 20px;
+        background-color: #1a1a1a; /* Dark background */
+        min-height: 100vh;
+    }
+
+    .dashboard-header {
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(205, 164, 94, 0.3); /* Gold accent border */
+    }
+
+    .dashboard-header h1 {
+        color: #cda45e; /* Gold heading color */
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 2rem;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(205, 164, 94, 0.3);
+    }
+
+    .dashboard-header h1 i {
+        color: #a67c47; /* Slightly darker gold for icon */
+        margin-right: 10px;
+    }
+
+    /* Card Styles */
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        margin-bottom: 25px;
+        background-color: rgba(35, 35, 35, 0.95); /* Dark card background */
+        border: 1px solid rgba(205, 164, 94, 0.2); /* Subtle gold border */
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(205, 164, 94, 0.3);
+    }
+
+    .card-header {
+        border-radius: 12px 12px 0 0;
+        padding: 16px 24px;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        background: linear-gradient(90deg, #cda45e, #a67c47); /* Gold gradient */
+        color: #1a1a1a; /* Dark text for contrast */
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Filter Section */
+    .filter-container {
+        display: flex;
+        gap: 20px;
+    }
+
+    .filter-column {
+        flex: 1;
+    }
+
+    .filter-label {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        color: #d1d1d1; /* Light text */
+        margin-bottom: 12px;
+        display: block;
+        font-size: 1.05rem;
+    }
+
+    .filter-label i {
+        margin-right: 8px;
+        color: #cda45e; /* Gold icon */
+    }
+
+    .month-options,
+    .year-options {
+        max-height: 250px;
+        overflow-y: auto;
+        padding: 12px;
+        background-color: #2a2a2a; /* Darker background for options */
+        border-radius: 8px;
+        border: 1px solid rgba(205, 164, 94, 0.5); /* Gold border */
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .form-check {
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-check-input {
+        cursor: pointer;
+        width: 18px;
+        height: 18px;
+        margin-right: 10px;
+        border: 2px solid #cda45e; /* Gold border */
+        border-radius: 4px;
+        background-color: #2a2a2a; /* Dark background */
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .form-check-input:checked {
+        background-color: #cda45e; /* Gold fill when checked */
+        border-color: #cda45e;
+        position: relative;
+    }
+
+    .form-check-input:checked::after {
+        content: '\f00c'; /* Font Awesome check icon */
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        color: #1a1a1a; /* Dark checkmark */
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 12px;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        user-select: none;
+        color: #d1d1d1; /* Light text */
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+        transition: color 0.3s ease;
+    }
+
+    .form-check-label:hover {
+        color: #cda45e; /* Gold on hover */
+    }
+
+    /* Results Section */
+    .results-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .summary-total-wrapper {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .filter-summary {
+        background-color: #2a2a2a; /* Dark background */
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(205, 164, 94, 0.2);
+    }
+
+    .filter-summary p {
+        margin-bottom: 10px;
+        color: #d1d1d1; /* Light text */
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+    }
+
+    .filter-summary p strong {
+        color: #cda45e; /* Gold for labels */
+    }
+
+    .filter-summary p i {
+        color: #a67c47; /* Slightly darker gold for icons */
+        margin-right: 5px;
+    }
+
+    .revenue-total {
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(205, 164, 94, 0.1), rgba(166, 124, 71, 0.1)); /* Subtle gold gradient */
+        border-radius: 10px;
+        text-align: center;
+        border: 1px solid rgba(205, 164, 94, 0.3);
+    }
+
+    .revenue-total h4 {
+        color: #d1d1d1; /* Light text */
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        margin-bottom: 12px;
+        font-size: 1.2rem;
+    }
+
+    .revenue-total h4 i {
+        color: #cda45e; /* Gold icon */
+        margin-right: 8px;
+    }
+
+    .total-amount {
+        font-family: 'Playfair Display', serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: #cda45e; /* Gold amount */
+        margin-bottom: 8px;
+    }
+
+    .total-amount span {
+        font-size: 18px;
+        color: #a0a0a0; /* Gray for currency */
+        font-weight: 400;
+    }
+
+    /* Chart Section */
+    .chart-wrapper {
+        flex: 2;
+        min-width: 500px;
+        padding: 20px;
+        background-color: #2a2a2a;
+        border-radius: 8px;
+        border: 1px solid rgba(205, 164, 94, 0.2);
+    }
+
+    .chart-wrapper canvas {
+        max-height: 400px;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 10px 18px;
+        border-radius: 50px; /* Rounded buttons */
+        font-family: 'Poppins', sans-serif;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: #cda45e; /* Gold button */
+        border: none;
+        color: #1a1a1a; /* Dark text */
+    }
+
+    .btn-primary:hover {
+        background: #d1b068; /* Lighter gold on hover */
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(205, 164, 94, 0.3);
+    }
+
+    .btn-outline-primary {
+        color: #cda45e; /* Gold text */
+        border: 2px solid #cda45e; /* Gold border */
+        background-color: transparent;
+    }
+
+    .btn-outline-primary:hover {
+        background: rgba(205, 164, 94, 0.1); /* Subtle gold background */
+        color: #d1b068; /* Lighter gold text */
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        border: 2px solid #ff5555; /* Red border for reset */
+        color: #ff5555; /* Red text */
+    }
+
+    .btn-secondary:hover {
+        background: #ff5555; /* Red background on hover */
+        color: #ffffff; /* White text */
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(255, 85, 85, 0.3);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #2a2a2a; /* Dark track */
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #cda45e; /* Gold thumb */
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #d1b068; /* Lighter gold on hover */
+    }
+
+    /* Color Scheme Overrides */
+    .bg-primary {
+        background: linear-gradient(90deg, #cda45e, #a67c47) !important; /* Gold gradient */
+    }
+
+    .bg-success {
+        background: linear-gradient(90deg, #a67c47, #cda45e) !important; /* Reverse gold gradient */
+    }
+</style>
+
+<!-- Add Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<div class="admin-revenue-dashboard">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-chart-line"></i> Revenue Statistics</h1>
+    </div>
+
+    <div class="dashboard-content">
+        <!-- Filter Section -->
+        <div class="filter-section card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-filter"></i> Filter Statistics</h3>
+            </div>
+            <div class="card-body">
+                <form method="get" class="filter-form">
+                    <div class="filter-container">
+                        <!-- Month Filter - Left Column -->
+                        <div class="filter-column">
+                            <label class="filter-label"><i class="far fa-calendar-alt"></i> Month</label>
+                            <div class="month-options">
+                                @for (int i = 1; i <= 12; i++)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="months" value="@i"
+                                               id="month-@i" @(selectedMonths.Contains(i) ? "checked" : "") />
+                                        <label class="form-check-label" for="month-@i">
+                                            Month @i
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                            <div class="filter-actions">
+                                <button type="button" class="btn btn-outline-primary" onclick="toggleAllMonths()">
+                                    <i class="fas fa-check-double"></i> Select All
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Year Filter - Right Column -->
+                        <div class="filter-column">
+                            <label class="filter-label"><i class="far fa-calendar"></i> Year</label>
+                            <div class="year-options">
+                                @foreach (var year in yearList)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="years" value="@year"
+                                               id="year-@year" @(selectedYears.Contains(year) ? "checked" : "") />
+                                        <label class="form-check-label" for="year-@year">
+                                            Year @year
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                            <div class="filter-actions">
+                                <button type="button" class="btn btn-outline-primary" onclick="toggleAllYears()">
+                                    <i class="fas fa-check-double"></i> Select All
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetFilters()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-chart-pie"></i> Statistics Results</h3>
+            </div>
+            <div class="card-body">
+                <div class="results-section">
+                    <!-- Summary and Total -->
+                    <div class="summary-total-wrapper">
+                        <div class="filter-summary">
+                            <p>
+                                <strong><i class="far fa-calendar-alt"></i> Months:</strong>
+                                @if (selectedMonths.Any())
+                                {
+                                    @string.Join(", ", selectedMonths.Select(m => $"Month {m}"))
+                                }
+                                else
+                                {
+                                    <span>No months selected</span>
+                                }
+                            </p>
+                            <p>
+                                <strong><i class="far fa-calendar"></i> Years:</strong>
+                                @if (selectedYears.Any())
+                                {
+                                    @string.Join(", ", selectedYears)
+                                }
+                                else
+                                {
+                                    <span>All years</span>
+                                }
+                            </p>
+                        </div>
+
+                        <div class="revenue-total">
+                            <h4><i class="fas fa-money-bill-wave"></i> Total Revenue</h4>
+                            <div class="total-amount">
+                                @(ViewBag.TotalRevenue?.ToString("N0")) <span>USD</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    <div class="chart-wrapper">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle all months
+    function toggleAllMonths() {
+        const checkboxes = document.querySelectorAll('.month-options input[type="checkbox"]');
+        const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = !allChecked;
+        });
+    }
+
+    // Toggle all years
+    function toggleAllYears() {
+        const checkboxes = document.querySelectorAll('.year-options input[type="checkbox"]');
+        const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = !allChecked;
+        });
+    }
+
+    // Reset all filters
+    function resetFilters() {
+        document.querySelectorAll('.month-options input[type="checkbox"], .year-options input[type="checkbox"]')
+            .forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        document.querySelector('.filter-form').submit();
+    }
+
+    // Chart.js Configuration
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+
+        // Prepare chart data
+        const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const datasets = [];
+
+        // Colors for different years
+        const colors = @Html.Raw(Json.Serialize(colors));
+
+        @foreach (var year in monthlyRevenue.Keys.OrderBy(y => y))
+        {
+            var colorIndex = monthlyRevenue.Keys.OrderBy(y => y).ToList().IndexOf(year) % colors.Length;
+            var color = colors[colorIndex];
+            var data = monthlyRevenue[year];
+            @: datasets.push({
+            @:     label: 'Year @year',
+            @:     data: [@string.Join(", ", data)],
+            @:     backgroundColor: '@color',
+            @:     borderColor: '@color',
+            @:     borderWidth: 1
+            @: });
+        }
+
+        const data = {
+            labels: labels,
+            datasets: datasets
+        };
+
+        const config = {
+            type: 'bar',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: {
+                            display: false,
+                            borderColor: '#a0a0a0'
+                        },
+                        ticks: {
+                            color: '#d1d1d1',
+                            font: {
+                                family: 'Poppins',
+                                size: 12
+                            }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(205, 164, 94, 0.1)',
+                            borderColor: '#a0a0a0'
+                        },
+                        ticks: {
+                            color: '#d1d1d1',
+                            font: {
+                                family: 'Poppins',
+                                size: 12
+                            },
+                            callback: function (value) {
+                                return (value / 1000) + 'K USD'; // Format as thousands
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#d1d1d1',
+                            font: {
+                                family: 'Poppins',
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 30, 30, 0.9)',
+                        titleColor: '#cda45e',
+                        bodyColor: '#d1d1d1',
+                        borderColor: '#cda45e',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function (context) {
+                                let value = context.parsed.y;
+                                return context.dataset.label + ': $' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+                            }
+                        }
+                    }
+                }
+            }
+        };
+
+        new Chart(ctx, config);
+    });
+</script>

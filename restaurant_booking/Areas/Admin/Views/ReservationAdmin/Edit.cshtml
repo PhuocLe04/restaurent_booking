@@ -1,0 +1,546 @@
+﻿@model restaurant_booking.data.Reservation
+
+@{
+    ViewData["Title"] = ViewBag.Title;
+}
+
+<style>
+    /* Container Styles */
+    .container-fluid {
+        padding: 3rem 2rem;
+        min-height: 100vh;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Header Styles */
+    h2 {
+        font-family: 'Playfair Display', serif, Arial, sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #c69963;
+        text-align: center;
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+        text-shadow: 0 0 8px rgba(198, 153, 99, 0.3);
+        position: relative;
+    }
+
+    h2::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #c69963, transparent);
+    }
+
+    /* Card Styles */
+    .card {
+        background: rgba(30, 30, 30, 0.95);
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(198, 153, 99, 0.3);
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        max-width: 700px;
+        opacity: 0;
+        transform: scale(0.95);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .card.loaded {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 12px 40px rgba(198, 153, 99, 0.3);
+    }
+
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(198, 153, 99, 0.05), transparent);
+        z-index: 0;
+        border-radius: 20px;
+    }
+
+    .card-body {
+        padding: 3rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Form Styles */
+    .form-group {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+
+    .form-label {
+        color: #e6e6e6;
+        font-family: 'Poppins', sans-serif, Arial, sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        position: absolute;
+        top: 1.5rem;
+        left: 1rem;
+        pointer-events: none;
+        transition: all 0.3s ease;
+        text-shadow: 0 0 3px rgba(198, 153, 99, 0.2);
+        z-index: 1;
+    }
+
+    .form-control, .form-select, textarea {
+        background: rgba(40, 40, 40, 0.9);
+        border: 1px solid #c69963;
+        border-radius: 8px;
+        color: #e6e6e6;
+        font-family: 'Poppins', sans-serif, Arial, sans-serif;
+        font-size: 0.95rem;
+        padding: 1.8rem 1rem 0.6rem;
+        width: 100%;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+        padding-top: 1.8rem;
+    }
+
+    .form-control:focus, .form-select:focus, textarea:focus {
+        outline: none;
+        border-color: #c69963;
+        box-shadow: 0 0 10px rgba(198, 153, 99, 0.5);
+    }
+
+    .form-group.filled .form-label,
+    .form-control:focus + .form-label,
+    .form-select:focus + .form-label,
+    textarea:focus + .form-label {
+        top: -0.8rem;
+        left: 0.5rem;
+        font-size: 0.85rem;
+        color: #c69963;
+        background: rgba(30, 30, 30, 0.95);
+        padding: 0 0.3rem;
+    }
+
+    /* Style for readonly input */
+    .form-control[readonly] {
+        background: rgba(50, 50, 50, 0.9);
+        cursor: not-allowed;
+    }
+
+    /* Validation and Error Messages */
+    .text-danger {
+        color: #d9534f !important;
+        font-size: 0.9rem;
+        font-style: italic;
+        text-shadow: 0 0 3px rgba(217, 83, 79, 0.2);
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .text-danger.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .field-validation-error {
+        display: block;
+        margin-top: 0.5rem;
+    }
+
+    /* Buttons */
+    .button-container {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 2rem;
+    }
+
+    .button-container::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 1px;
+        height: 30px;
+        background: linear-gradient(180deg, transparent, #c69963, transparent);
+    }
+
+    .btn {
+        border-radius: 50px;
+        font-family: 'Poppins', sans-serif, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+        padding: 0.9rem 2rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg, #c69963, #a67c47);
+        border: none;
+        color: #1a1a1a;
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(198, 153, 99, 0.4);
+    }
+
+    .btn-primary.loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 20px;
+        height: 20px;
+        border: 2px solid #1a1a1a;
+        border-top: 2px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        border: 1px solid #c69963;
+        color: #c69963;
+    }
+
+    .btn-secondary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-secondary:hover::before {
+        left: 100%;
+    }
+
+    .btn-secondary:hover {
+        background: linear-gradient(90deg, #c69963, #a67c47);
+        color: #1a1a1a;
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(198, 153, 99, 0.4);
+    }
+
+    /* Flex and Grid Utilities */
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin-right: -15px;
+        margin-left: -15px;
+    }
+
+    .col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    .col-md-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    .mb-3 {
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<div class="container-fluid px-4">
+    <h2>@ViewData["Title"]</h2>
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Edit" id="edit-reservation-form">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger" id="validationSummary"></div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <select asp-for="TableId" class="form-select" id="tableId" required>
+
+                                @foreach (var table in ViewBag.Tables)
+                                {
+                                    <option value="@table.Id" data-capacity="@table.Capacity">
+                                        @table.TableNumber
+                                    </option>
+                                }
+                            </select>
+                            <label asp-for="TableId" class="form-label">Table</label>
+                            <span asp-validation-for="TableId" class="text-danger" id="validationTableId"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <select asp-for="ServiceId" class="form-select" id="serviceId" asp-items="@(new SelectList(ViewBag.Services, "Id", "Name", Model.ServiceId))" required aria-describedby="validationServiceId">
+                            </select>
+                            <label asp-for="ServiceId" class="form-label">Service</label>
+                            <span asp-validation-for="ServiceId" class="text-danger" id="validationServiceId"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <select asp-for="UserId" class="form-select" id="userId" asp-items="@(new SelectList(ViewBag.Users, "Id", "FullName", Model.UserId))" required>
+                            </select>
+                            <label asp-for="UserId" class="form-label">User</label>
+                            <span asp-validation-for="UserId" class="text-danger" id="validationUserId"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <input asp-for="ReservationTime" type="datetime-local" class="form-control" id="reservationTime" required aria-describedby="validationReservationTime" />
+                            <label asp-for="ReservationTime" class="form-label">Reservation Time</label>
+                            <span asp-validation-for="ReservationTime" class="text-danger" id="validationReservationTime"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <input asp-for="NumGuests" type="number" class="form-control" id="numGuests" min="1" readonly required aria-describedby="validationNumGuests" />
+                            <label asp-for="NumGuests" class="form-label">Number of Guests</label>
+                            <span asp-validation-for="NumGuests" class="text-danger" id="validationNumGuests"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <select asp-for="Status" class="form-select" id="status" asp-items="@(new SelectList(new[]
+                            {
+                                new { Value = "Pending", Text = "Pending" },
+                                new { Value = "Confirmed", Text = "Confirmed" },
+                                new { Value = "Cancelled", Text = "Cancelled" },
+                                new { Value = "Completed", Text = "Completed" }
+                            }, "Value", "Text", Model.Status))" required>
+                                <option value="">Select Status</option>
+                            </select>
+                            <label asp-for="Status" class="form-label">Status</label>
+                            <span asp-validation-for="Status" class="text-danger" id="validationStatus"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <textarea asp-for="SpecialRequest" class="form-control" id="specialRequest" placeholder="Add any special requests" aria-describedby="validationSpecialRequest"></textarea>
+                            <label asp-for="SpecialRequest" class="form-label">Special Request (Optional)</label>
+                            <span asp-validation-for="SpecialRequest" class="text-danger" id="validationSpecialRequest"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-container">
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                    <button type="submit" class="btn btn-primary" id="submit-btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Debug Model Values
+    console.log('Model Values:', {
+        TableId: '@Model.TableId',
+        ServiceId: '@Model.ServiceId',
+        UserId: '@Model.UserId',
+        ReservationTime: '@Model.ReservationTime',
+        NumGuests: '@Model.NumGuests',
+        Status: '@Model.Status',
+        SpecialRequest: '@Model.SpecialRequest'
+    });
+
+    // Debug ViewBag Data
+    console.log('ViewBag.Services:', '@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Services))');
+
+    // Card Load Animation
+    window.addEventListener('load', () => {
+        const card = document.querySelector('.card');
+        if (card) {
+            card.classList.add('loaded');
+        }
+    });
+
+    // Floating Label Logic
+    function updateFloatingLabels() {
+        document.querySelectorAll('.form-group').forEach(group => {
+            const input = group.querySelector('.form-control, .form-select, textarea');
+            if (input) {
+                const hasValue = input.tagName === 'SELECT' ? input.value !== '' : input.value !== '' && input.value !== null;
+                if (hasValue || input === document.activeElement) {
+                    group.classList.add('filled');
+                } else {
+                    group.classList.remove('filled');
+                }
+            }
+        });
+    }
+
+    // Initialize Floating Labels and Auto-fill on Load
+    document.addEventListener('DOMContentLoaded', () => {
+        // Set initial values
+        const reservationTime = document.getElementById('reservationTime');
+        const reservationTimeValue = '@Model.ReservationTime.ToString("yyyy-MM-ddTHH:mm")';
+        if (reservationTime && reservationTimeValue) {
+            reservationTime.value = reservationTimeValue;
+            console.log('Set ReservationTime:', reservationTime.value);
+        }
+
+        const numGuests = document.getElementById('numGuests');
+        const numGuestsValue = '@Model.NumGuests';
+        if (numGuests && numGuestsValue) {
+            numGuests.value = numGuestsValue;
+            console.log('Set NumGuests:', numGuests.value);
+        }
+
+        const specialRequest = document.getElementById('specialRequest');
+        const specialRequestValue = '@Model.SpecialRequest';
+        if (specialRequest && specialRequestValue) {
+            specialRequest.value = specialRequestValue;
+            console.log('Set SpecialRequest:', specialRequest.value);
+        }
+
+        const serviceIdSelect = document.getElementById('serviceId');
+        const serviceIdValue = '@Model.ServiceId';
+        if (serviceIdSelect && serviceIdValue) {
+            serviceIdSelect.value = serviceIdValue;
+            console.log('Set ServiceId:', serviceIdSelect.value);
+        }
+
+        // Update floating labels
+        updateFloatingLabels();
+
+        // Add event listeners for input changes (excluding readonly fields)
+        document.querySelectorAll('.form-control:not([readonly]), .form-select, textarea').forEach(input => {
+            input.addEventListener('input', updateFloatingLabels);
+            input.addEventListener('focus', updateFloatingLabels);
+            input.addEventListener('blur', updateFloatingLabels);
+        });
+
+        // Auto-fill number of guests based on table capacity
+        const tableSelect = document.getElementById("tableId");
+        if (tableSelect) {
+            const selectedOption = tableSelect.options[tableSelect.selectedIndex];
+            if (selectedOption) {
+                const capacity = selectedOption.getAttribute("data-capacity");
+                const guestInput = document.getElementById("numGuests");
+                if (guestInput && capacity) {
+                    guestInput.value = capacity;
+                    console.log('Initial NumGuests set to:', capacity);
+                }
+            }
+
+            tableSelect.addEventListener("change", function () {
+                const selectedOption = this.options[this.selectedIndex];
+                const capacity = selectedOption.getAttribute("data-capacity");
+                const guestInput = document.getElementById("numGuests");
+                if (guestInput) {
+                    guestInput.value = capacity || 1;
+                    console.log('Updated NumGuests to:', capacity || 1);
+                }
+                updateFloatingLabels();
+            });
+        }
+    });
+
+    // Function to Show Validation Errors with Animation
+    function showValidationErrors() {
+        const validationErrors = document.querySelectorAll('.text-danger');
+        validationErrors.forEach(error => {
+            if (error.innerText.trim() !== '') {
+                error.classList.remove('visible');
+                void error.offsetWidth;
+                error.classList.add('visible');
+            }
+        });
+    }
+
+    // Form Submission Handling with Improved Validation
+    const form = document.getElementById('edit-reservation-form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    if (form && submitBtn) {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault(); // Prevent default submission to handle validation
+
+            if (!form.checkValidity()) {
+                e.stopPropagation();
+                showValidationErrors();
+
+                const shake = () => {
+                    let shakeCount = 0;
+                    const shakeInterval = setInterval(() => {
+                        form.style.transform = shakeCount % 2 === 0 ? 'translateX(-5px)' : 'translateX(5px)';
+                        shakeCount++;
+                        if (shakeCount >= 10) {
+                            clearInterval(shakeInterval);
+                            form.style.transform = 'translateX(0)';
+                        }
+                    }, 50);
+                };
+                shake();
+            } else {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+                form.submit(); // Proceed with form submission
+            }
+        });
+
+        // Ensure validation errors are shown on input change
+        form.addEventListener('input', showValidationErrors);
+    }
+</script>

@@ -1,0 +1,239 @@
+﻿@model List<restaurant_booking.data.MenuItem>
+@{
+    ViewData["Title"] = "Thực Đơn";
+    var categories = Model.Select(m => m.Category).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+}
+
+<style>
+    .menu-section {
+        margin: 120px auto 40px;
+        padding: 40px 0;
+        background-color: #1a1a1a; /* Dark background matching the website */
+    }
+
+    .filter-section {
+        background-color: #2c2c2c; /* Dark gray for the filter section */
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); /* Darker shadow */
+        margin-bottom: 30px;
+    }
+
+    .filter-section .form-control {
+        background-color: #333333; /* Dark input background */
+        color: #ffffff; /* White text */
+        border: 1px solid #555555; /* Light gray border */
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 0.95rem;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .filter-section .form-control:focus {
+        border-color: #c69963; /* Gold focus border */
+        box-shadow: 0 0 5px rgba(198, 153, 99, 0.3);
+        outline: none;
+    }
+
+    .filter-section .form-control::placeholder {
+        color: #d1d1d1; /* Light gray placeholder text */
+    }
+
+    .filter-section label {
+        font-size: 0.95rem;
+        color: #d1d1d1; /* Light gray label text */
+        margin-bottom: 5px;
+    }
+
+    .menu-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .menu-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6) !important; /* Darker hover shadow */
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #2c2c2c; /* Dark gray card background */
+    }
+
+    .card-img-top {
+        height: 200px;
+        object-fit: cover;
+        position: relative;
+    }
+
+    .card-img-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5); /* Darker overlay for better contrast */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .menu-card:hover .card-img-overlay {
+        opacity: 1;
+    }
+
+    .card-img-overlay i {
+        color: #c69963; /* Gold icon */
+        font-size: 24px;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #ffffff; /* White title text */
+        margin-bottom: 10px;
+    }
+
+    .card-text {
+        font-size: 0.95rem;
+        color: #d1d1d1; /* Light gray description text */
+        margin-bottom: 10px;
+    }
+
+    .price-text {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #c69963; /* Gold price text */
+    }
+
+    .no-image {
+        height: 200px;
+        background-color: #333333; /* Darker placeholder background */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: #d1d1d1; /* Light gray text */
+        text-align: center;
+        padding: 20px;
+    }
+
+    .section-heading {
+        color: #cda45e; /* Gold heading */
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 2rem;
+    }
+
+    .no-items-message {
+        color: #d1d1d1; /* Light gray text */
+        font-style: italic;
+        text-align: center;
+        font-size: 1.1rem;
+        margin-top: 40px;
+    }
+</style>
+
+<section id="menu-items" class="menu-section">
+    <div class="container">
+        <!-- Search & Filter -->
+        <div class="row mb-3 filter-section">
+            <div class="col-md-4 mb-3 mb-md-0">
+                <label for="searchBox">Search for a dish:</label>
+                <input type="text" id="searchBox" class="form-control" placeholder="Search for a dish..." onkeyup="filterMenuItems()" />
+            </div>
+            <div class="col-md-4">
+                <label for="categoryFilter">Category:</label>
+                <select id="categoryFilter" class="form-control" onchange="filterMenuItems()">
+                    <option value="">All Categories</option>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat">@cat</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <h2 class="text-center mb-5 section-heading">Menu</h2>
+
+        @if (Model.Any())
+        {
+            <form asp-controller="Order" asp-action="Create" method="post">
+                <div class="row" id="menuItems">
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var item = Model[i];
+                        <div class="col-md-4 mb-4 menu-card @(item.Available == true ? "" : "unavailable")" data-name="@item.Name.ToLower()" data-category="@item.Category?.ToLower()">
+                            <div class="card h-100 shadow-sm @(item.Available == true ? "" : "unavailable")">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <div class="position-relative">
+                                        <img src="@item.Image" class="card-img-top" alt="@item.Name" />
+                                        <div class="card-img-overlay">
+                                            <i class="fas fa-eye"></i>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="no-image">
+                                        No image available
+                                    </div>
+                                }
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">@item.Name</h5>
+                                    <p class="card-text">@(item.Description ?? "No description available")</p>
+                                    <p class="price-text">@item.Price.ToString("N0") $</p>
+
+                                    <input type="hidden" name="menuItemIds[@i]" value="@item.Id" />
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </form>
+        }
+        else
+        {
+            <p class="no-items-message">Currently, no dishes are available.</p>
+        }
+    </div>
+</section>
+
+
+<script>
+    function filterMenuItems() {
+        const searchText = document.getElementById('searchBox').value.toLowerCase();
+        const category = document.getElementById('categoryFilter').value.toLowerCase();
+        const menuCards = document.querySelectorAll('.menu-card');
+
+        menuCards.forEach(card => {
+            const cardName = card.getAttribute('data-name')?.toLowerCase() || '';
+            const cardCategory = card.getAttribute('data-category')?.toLowerCase() || '';
+
+            const matchesSearch = cardName.includes(searchText);
+            const matchesCategory = !category || cardCategory === category;
+
+            if (matchesSearch && matchesCategory) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    function updateQuantity(index, change) {
+        const input = document.getElementById(`quantity-${index}`);
+        let value = parseInt(input.value) + change;
+        if (value < 0) value = 0;
+        input.value = value;
+    }
+</script>
