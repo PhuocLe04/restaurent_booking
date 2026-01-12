@@ -1,0 +1,216 @@
+﻿@model restaurant_booking.data.Blog
+
+@{
+    ViewData["Title"] = "Blog Details";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a; /* Dark background */
+            color: #d1d1d1; /* Light text */
+        }
+
+        /* Container Styles */
+        .container {
+            padding: 60px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Section Title */
+        .section-title h2 {
+            color: #cda45e;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 0 8px rgba(205, 164, 94, 0.3);
+        }
+
+        /* Details Container */
+        .details-container {
+            background: rgba(35, 35, 35, 0.95);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid rgba(205, 164, 94, 0.2);
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .details-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(205, 164, 94, 0.3);
+        }
+
+        /* Blog Title */
+        .blog-title {
+            color: #d1d1d1;
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            text-shadow: 0 0 4px rgba(205, 164, 94, 0.2);
+        }
+
+        /* Separator */
+        .separator {
+            border-top: 1px solid rgba(205, 164, 94, 0.3);
+            margin: 1.5rem 0;
+        }
+
+        /* Blog Image */
+        .blog-image-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .blog-image {
+            max-width: 100%;
+            width: 400px;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid rgba(205, 164, 94, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .blog-image:hover {
+            transform: scale(1.05);
+        }
+
+        .no-image {
+            color: #a0a0a0;
+            font-style: italic;
+        }
+
+        /* Details List */
+        .details-list {
+            color: #d1d1d1;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .details-list dt {
+            font-weight: 600;
+            color: #cda45e;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .details-list dd {
+            margin: 0 0 1.5rem 0;
+            color: #d1d1d1;
+        }
+
+        /* Blog Content */
+        .blog-content {
+            color: #d1d1d1;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            line-height: 1.8;
+            white-space: pre-wrap; /* Preserve line breaks in content */
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-back,
+        .btn-edit {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 10px 20px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back {
+            background: transparent;
+            border: 2px solid #cda45e;
+            color: #cda45e;
+        }
+
+        .btn-back:hover {
+            background: rgba(205, 164, 94, 0.1);
+            color: #d1b068;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(205, 164, 94, 0.3);
+        }
+
+        .btn-edit {
+            background: #cda45e;
+            border: none;
+            color: #1a1a1a;
+        }
+
+        .btn-edit:hover {
+            background: #d1b068;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(205, 164, 94, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <section class="blog-details">
+        <div class="container">
+            <div class="section-title">
+                <h2>@ViewData["Title"]</h2>
+            </div>
+
+            <div class="details-container">
+                <h4 class="blog-title">@(Model.Title ?? "N/A")</h4>
+                <div class="separator"></div>
+
+                <div class="blog-image-container">
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="data:image/png;base64,@Model.ImageUrl" alt="@(Model.Title ?? "Blog Image")" class="image-preview" style="max-width: 100%; height: auto;" />
+                    }
+                    else
+                    {
+                        <span class="no-image">No Image Available</span>
+                    }
+                </div>
+
+                <dl class="details-list">
+                    <dt>Content</dt>
+                    <dd class="blog-content">@Html.Raw(Model.Content ?? "N/A")</dd>
+                </dl>
+
+                <div class="button-group">
+                    <a asp-action="Index" class="btn-back">Back to List</a>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-edit">Edit</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

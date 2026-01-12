@@ -1,0 +1,395 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Order Management";
+}
+
+<style>
+    .order-section {
+        padding: 40px 0;
+        background-color: #1a1a1a;
+        min-height: 100vh;
+    }
+
+    .section-heading {
+        color: #cda45e;
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 2rem;
+        text-align: center;
+        margin-bottom: 40px;
+        letter-spacing: 2px;
+    }
+
+    .search-filter-container {
+        max-width: 900px;
+        margin: 0 auto 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+    }
+
+    .search-input, .filter-select, .date-filter {
+        background-color: #333333;
+        color: #d1d1d1;
+        border: 1px solid #444444;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 250px;
+        max-width: 400px;
+    }
+
+    .filter-select {
+        width: 200px;
+    }
+
+    .date-filter {
+        width: 200px;
+    }
+
+    .search-input:focus, .filter-select:focus, .date-filter:focus {
+        border-color: #c69963;
+        box-shadow: 0 0 8px rgba(198, 153, 99, 0.3);
+        outline: none;
+    }
+
+    .filter-select option {
+        background-color: #333333;
+        color: #d1d1d1;
+    }
+
+    .reservation-group {
+        background-color: #2c2c2c;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .group-header {
+        flex: 1;
+        min-width: 250px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .group-title {
+        color: #c69963;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        letter-spacing: 1px;
+    }
+
+    .group-info {
+        color: #d1d1d1;
+        font-size: 1rem;
+        margin-bottom: 5px;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .btn-custom {
+        color: rgba(255, 255, 255, 0.7);
+        border: 2px solid #cda45e;
+        text-transform: uppercase;
+        font-size: 14px;
+        padding: 8px 20px;
+        border-radius: 50px;
+        transition: 0.3s;
+        background-color: transparent;
+        display: inline-block;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .btn-custom:hover {
+        background-color: #a67c47;
+        transform: translateY(-2px);
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(166, 124, 71, 0.3);
+    }
+
+    .btn-custom:disabled {
+        border-color: #555555;
+        color: #555555;
+        cursor: not-allowed;
+    }
+
+    .btn-delete {
+        color: #ff5555;
+        border: 2px solid #ff5555;
+    }
+
+    .btn-delete:hover {
+        background-color: #ff5555;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(255, 85, 85, 0.3);
+    }
+
+    .btn-add {
+        margin: 0 auto 30px;
+        display: block;
+        width: 200px;
+    }
+
+    .table-container {
+        flex: 2;
+        min-width: 300px;
+    }
+
+    .table {
+        background-color: #333333;
+        color: #d1d1d1;
+        border-radius: 8px;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .table thead {
+        background-color: #c69963;
+        color: #ffffff;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+
+    .table th, .table td {
+        padding: 15px;
+        vertical-align: middle;
+        border: none;
+    }
+
+    .table tbody tr {
+        transition: background-color 0.3s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: #444444;
+    }
+
+    .no-orders-message {
+        color: #d1d1d1;
+        font-style: italic;
+        text-align: center;
+        font-size: 1.1rem;
+        margin-top: 40px;
+    }
+
+    .show-more-btn {
+        color: rgba(255, 255, 255, 0.7);
+        border: 2px solid #cda45e;
+        text-transform: uppercase;
+        font-size: 12px;
+        padding: 5px 15px;
+        border-radius: 50px;
+        transition: 0.3s;
+        background-color: transparent;
+        display: block;
+        margin: 10px auto 0;
+        text-align: center;
+    }
+
+    .show-more-btn:hover {
+        background-color: #a67c47;
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(166, 124, 71, 0.3);
+    }
+
+    .order-row {
+        display: table-row;
+    }
+
+    .reservation-group.hidden {
+        display: none;
+    }
+</style>
+
+
+<section class="order-section">
+    <div class="container">
+        <h2 class="section-heading">@ViewData["Title"]</h2>
+        <a asp-controller="OrderAdmin" asp-action="Create" class="btn btn-custom btn-add">Add New Order</a>
+
+        <div class="search-filter-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search by customer name..." onkeyup="filterOrders()">
+            <select class="filter-select" id="dateFilter" onchange="sortOrders()">
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+            </select>
+            <input type="date" class="date-filter" id="specificDateFilter" onchange="filterOrders()">
+        </div>
+
+        @if (!Model.Any())
+        {
+            <p class="no-orders-message">There are currently no orders.</p>
+        }
+        else
+        {
+            <div id="ordersContainer">
+                @foreach (var group in Model)
+                {
+                    <div class="reservation-group" data-fullname="@group.UserName" data-createdat="@group.ReservationCreatedAt.ToString("o")">
+                        <div class="group-header">
+                            <div>
+                                <h3 class="group-title">Reservation ID: @group.ReservationId</h3>
+                                <div class="group-info">Customer: @group.UserName</div>
+                                <div class="group-info">Table: @group.TableNumber</div>
+                                <div class="group-info">Date: @group.ReservationCreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                            </div>
+                            <form id="action-form-@group.ReservationId" method="post">
+                                <input type="hidden" name="selectedOrderId" id="selected-order-@group.ReservationId" value="" />
+                                <div class="action-buttons">
+                                    <a asp-controller="OrderAdmin" asp-action="Details" asp-route-id="@group.ReservationId" class="btn btn-custom">Details</a>
+                                    <a asp-controller="OrderAdmin" asp-action="Edit" asp-route-reservationId="@group.ReservationId" class="btn btn-custom">Edit</a>
+                                    <a asp-controller="OrderAdmin" asp-action="Delete" asp-route-reservationId="@group.ReservationId" class="btn btn-custom" >Delete Orders</a>
+                                    <a asp-controller="ReservationAdmin" asp-action="Details" asp-route-id="@group.ReservationId" class="btn btn-custom">View Reservation</a>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="table" id="order-table-@group.ReservationId">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in group.Orders)
+                                    {
+                                        <tr class="order-row">
+                                            <td>@(order.MenuItem?.Name ?? "N/A")</td>
+                                            <td>@order.Quantity</td>
+                                            <td>@(order.MenuItem?.Price != null ? order.MenuItem.Price.ToString("N0") + "$" : "N/A")</td>
+                                            <td>@order.TotalPrice.ToString("N0") $</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            @if (group.Orders.Count > 3)
+                            {
+                                <button class="show-more-btn" onclick="toggleShowMore(@group.ReservationId, this)">Show More</button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+<script>
+    function updateSelectedOrder(reservationId, orderId) {
+        document.getElementById(`selected-order-${reservationId}`).value = orderId;
+        document.getElementById(`delete-btn-${reservationId}`).disabled = false;
+    }
+
+    function submitAction(action, reservationId) {
+        const form = document.getElementById(`action-form-${reservationId}`);
+        const selectedOrderId = document.getElementById(`selected-order-${reservationId}`).value;
+
+        if (!selectedOrderId) {
+            alert("Please select an order to perform the action.");
+            return;
+        }
+
+        window.location.href = `/OrderAdmin/${action}/${selectedOrderId}`;
+    }
+
+    function toggleShowMore(reservationId, button) {
+        const rows = document.querySelectorAll(`#order-table-${reservationId} .order-row`);
+        const isShowingMore = button.textContent === "Show Less";
+
+        rows.forEach((row, index) => {
+            if (index >= 3) {
+                row.classList.toggle('visible', !isShowingMore);
+            }
+        });
+
+        button.textContent = isShowingMore ? "Show More" : "Show Less";
+    }
+
+    function filterOrders() {
+        const searchInput = document.getElementById('searchInput').value.toLowerCase();
+        const specificDate = document.getElementById('specificDateFilter').value;
+        const groups = document.querySelectorAll('.reservation-group');
+
+        groups.forEach(group => {
+            const fullName = group.getAttribute('data-fullname').toLowerCase();
+            const createdAt = new Date(group.getAttribute('data-createdat'));
+            let matchesSearch = fullName.includes(searchInput);
+            let matchesDate = true;
+
+            if (specificDate) {
+                const filterDate = new Date(specificDate);
+                matchesDate = createdAt.toDateString() === filterDate.toDateString();
+            }
+
+            if (matchesSearch && matchesDate) {
+                group.classList.remove('hidden');
+            } else {
+                group.classList.add('hidden');
+            }
+        });
+
+        const showMoreButtons = document.querySelectorAll('.show-more-btn');
+        showMoreButtons.forEach(button => {
+            const reservationId = button.previousElementSibling.id.split('-')[2];
+            const rows = document.querySelectorAll(`#order-table-${reservationId} .order-row`);
+            rows.forEach((row, index) => {
+                row.classList.remove('visible');
+                if (index < 3) row.classList.add('visible');
+            });
+            button.textContent = "Show More";
+        });
+    }
+
+    function sortOrders() {
+        const sortOption = document.getElementById('dateFilter').value;
+        const container = document.getElementById('ordersContainer');
+        const groups = Array.from(document.querySelectorAll('.reservation-group'));
+
+        groups.sort((a, b) => {
+            const dateA = new Date(a.getAttribute('data-createdat'));
+            const dateB = new Date(b.getAttribute('data-createdat'));
+            return sortOption === 'newest' ? dateB - dateA : dateA - dateB;
+        });
+
+        container.innerHTML = '';
+        groups.forEach(group => container.appendChild(group));
+
+        groups.forEach(group => {
+            group.classList.remove('hidden');
+            const reservationId = group.querySelector('table').id.split('-')[2];
+            const rows = document.querySelectorAll(`#order-table-${reservationId} .order-row`);
+            rows.forEach((row, index) => {
+                row.classList.remove('visible');
+                if (index < 3) row.classList.add('visible');
+            });
+            const showMoreButton = group.querySelector('.show-more-btn');
+            if (showMoreButton) showMoreButton.textContent = "Show More";
+        });
+
+        filterOrders();
+    }
+</script>

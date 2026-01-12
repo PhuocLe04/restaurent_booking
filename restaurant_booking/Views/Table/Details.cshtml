@@ -1,0 +1,252 @@
+﻿@model restaurant_booking.data.Reservation
+@{
+    ViewData["Title"] = "Reservation Detail";
+}
+
+<style>
+    .reservation-details-container {
+        max-width: 800px;
+        margin: 140px auto 40px;
+        padding: 40px;
+        background-color: #0c0b09; /* Dark background */
+        border-radius: 10px;
+        border: 1px solid rgba(205, 164, 94, 0.2); /* Gold border with opacity */
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.3); /* Subtle shadow */
+    }
+
+    .reservation-title {
+        color: #cda45e; /* Gold heading */
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        margin-bottom: 30px;
+        text-align: center;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .detail-card {
+        background-color: #1a1814; /* Slightly lighter dark background */
+        border-radius: 8px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .detail-row {
+        display: flex;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(205, 164, 94, 0.1); /* Subtle gold divider */
+    }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+    .detail-label {
+        width: 200px;
+        color: #cda45e; /* Gold label */
+        font-weight: 500;
+        font-size: 1rem;
+    }
+
+    .detail-value {
+        flex: 1;
+        color: #fff; /* White value text */
+        font-size: 1rem;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+
+    .status-confirmed {
+        background-color: rgba(46, 204, 113, 0.1); /* Green background with opacity */
+        color: #2ecc71; /* Green text */
+    }
+
+    .status-pending {
+        background-color: rgba(243, 156, 18, 0.1); /* Orange background with opacity */
+        color: #f39c12; /* Orange text */
+    }
+
+    .status-cancelled {
+        background-color: rgba(220, 53, 69, 0.1); /* Red background with opacity */
+        color: #dc3545; /* Red text */
+    }
+
+    .order-history-title {
+        color: #fff; /* White heading */
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        margin-top: 30px;
+        margin-bottom: 20px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .order-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #1a1814; /* Same as detail card */
+        color: #fff; /* White text */
+    }
+
+        .order-table th,
+        .order-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(205, 164, 94, 0.1); /* Subtle gold divider */
+        }
+
+        .order-table th {
+            color: #fff; /* White header text */
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .order-table td {
+            color: #fff; /* White cell text */
+            font-size: 0.9rem;
+        }
+
+        .order-table .total-row {
+            font-weight: 600;
+            color: #fff; /* White text */
+        }
+
+            .order-table .total-row td {
+                padding-top: 15px;
+                border-top: 2px solid rgba(205, 164, 94, 0.2); /* Slightly thicker divider for total */
+                border-bottom: none;
+            }
+
+                .order-table .total-row td:first-child {
+                    text-align: right;
+                    color: #cda45e; /* Gold label for "Tổng Cộng" */
+                }
+
+    .no-orders-message {
+        color: #d1d1d1; /* Light gray text */
+        font-style: italic;
+        text-align: center;
+        margin-top: 20px;
+        font-size: 1rem;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 25px;
+        background-color: transparent;
+        color: #cda45e; /* Gold text */
+        border: 2px solid #cda45e; /* Gold border */
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+        margin-top: 20px;
+    }
+
+        .back-button:hover {
+            background-color: #cda45e; /* Gold background on hover */
+            color: #0c0b09; /* Dark text on hover */
+        }
+
+        .back-button i {
+            margin-right: 8px;
+        }
+</style>
+
+<div class="reservation-details-container">
+    <h2 class="reservation-title">Reservation Details</h2>
+
+    <div class="detail-card">
+        <div class="detail-row">
+            <div class="detail-label">Table Number</div>
+            <div class="detail-value">@Model.Table.TableNumber</div>
+        </div>
+        <div class="detail-row">
+            <div class="detail-label">Reservation Time</div>
+            <div class="detail-value">@Model.ReservationTime.ToString("dd MMMM, yyyy HH:mm")</div>
+        </div>
+        <div class="detail-row">
+            <div class="detail-label">Number of Guests</div>
+            <div class="detail-value">@Model.NumGuests</div>
+        </div>
+        <div class="detail-row">
+            <div class="detail-label">Special Request</div>
+            <div class="detail-value">@(string.IsNullOrEmpty(Model.SpecialRequest) ? "None" : Model.SpecialRequest)</div>
+        </div>
+        <div class="detail-row">
+            <div class="detail-label">Status</div>
+            <div class="detail-value">
+                <span class="status-badge status-@Model.Status.ToLower()">@Model.Status</span>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="order-history-title">Order History</h3>
+    @if (Model.Orders != null && Model.Orders.Any())
+    {
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th>Dish</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total Price</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Orders)
+                {
+                    <tr>
+                        <td>@(order.MenuItem?.Name ?? "Unknown")</td>
+                        <td>@order.Quantity</td>
+                        <td>@(order.MenuItem?.Price.ToString("N0") ?? "0")$</td>
+                        <td>@(order.TotalPrice.ToString("N0")) $</td>
+                        <td>
+                            <span class="status-badge status-@(order.Status?.ToLower() ?? "pending")">
+                                @(order.Status ?? "Pending")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="4">Total:</td>
+                    <td>@(Model.Orders.Sum(o => o.TotalPrice).ToString("N0")) $</td>
+                </tr>
+            </tfoot>
+        </table>
+    }
+    else
+    {
+        <p class="no-orders-message">No dishes have been ordered for this reservation.</p>
+    }
+
+    <div class="text-center">
+        <a asp-action="History" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to History
+        </a>
+    </div>
+    @if (Model.Status != "Cancelled")
+    {
+        <form asp-action="CancelReservation" asp-controller="Table" method="post" onsubmit="return confirm('Are you sure you want to cancel this reservation?');">
+            <input type="hidden" name="reservationId" value="@Model.Id" />
+            <button type="submit" class="btn btn-danger">Cancel Reservation</button>
+        </form>
+    }
+    else
+    {
+        <p class="text-danger"><strong>This reservation has been cancelled.</strong></p>
+    }
+</div>

@@ -1,0 +1,28 @@
+﻿@model List<restaurant_booking.data.Table>
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<h2>Danh sách bàn ăn</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Số bàn</th>
+            <th>Sức chứa</th>
+            <th>Trạng thái</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var table in Model)
+        {
+            <tr>
+                <td>@table.Id</td>
+                <td>@table.TableNumber</td>
+                <td>@table.Capacity</td>
+                <td>@table.Status</td>
+            </tr>
+        }
+    </tbody>
+</table>

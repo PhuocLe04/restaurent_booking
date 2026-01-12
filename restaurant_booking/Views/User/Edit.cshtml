@@ -1,0 +1,154 @@
+﻿@model restaurant_booking.data.User
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<link rel="stylesheet" href="~/css/edit.css" />
+<style>
+.edit-container {
+    max-width: 800px;
+    margin: 120px auto 40px;
+    padding: 40px;
+    background: #000;
+    border: none;
+    box-shadow: none;
+    color: #fff;
+    font-family: 'Arial', sans-serif;
+}
+
+.edit-title {
+    font-size: 2.5rem;
+    font-weight: 400;
+    color: #d4af37;
+    text-align: left;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.edit-title::before {
+    content: "INFORMATION";
+    display: block;
+    font-size: 0.9rem;
+    color: #fff;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+    font-family: 'Arial', sans-serif;
+}
+
+.edit-form-group {
+    margin-bottom: 20px;
+}
+
+.edit-form-group label {
+    font-weight: 400;
+    color: #fff;
+    text-transform: uppercase;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.edit-form-control {
+    width: 100%;
+    padding: 15px;
+    background: #fff;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    color: #000;
+    font-family: 'Arial', sans-serif;
+}
+
+.edit-form-control:focus {
+    outline: none;
+    border: none;
+}
+
+.edit-text-danger {
+    color: #ff4d4d;
+    font-size: 0.9rem;
+    margin-top: 5px;
+    display: block;
+}
+
+.edit-form-actions {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-top: 20px;
+    gap: 15px;
+}
+
+.edit-btn {
+    padding: 10px 30px;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    border-radius: 25px;
+    transition: all 0.4s ease;
+    border: 1px solid #d4af37;
+    background: transparent;
+    color: #d4af37;
+    letter-spacing: 1px;
+    font-family: 'Arial', sans-serif;
+}
+
+.edit-btn:hover {
+    background: #d4af37;
+    color: #000;
+    transform: translateY(-2px);
+}
+
+.edit-btn-save {
+    background: transparent;
+    color: #d4af37;
+}
+
+.edit-btn-save:hover {
+    background: #d4af37;
+    color: #000;
+}
+
+.edit-btn-cancel {
+    background: transparent;
+    color: #d4af37;
+}
+
+.edit-btn-cancel:hover {
+    background: #d4af37;
+    color: #000;
+}
+</style>
+
+<div class="edit-container">
+    <h2 class="edit-title">Edit Profile</h2>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="edit-form-group">
+            <label asp-for="FullName">Full Name</label>
+            <input asp-for="FullName" class="edit-form-control" />
+            <span asp-validation-for="FullName" class="edit-text-danger"></span>
+        </div>
+
+        <div class="edit-form-group">
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" class="edit-form-control" />
+            <span asp-validation-for="Email" class="edit-text-danger"></span>
+        </div>
+
+        <div class="edit-form-group">
+            <label asp-for="Phone">Phone Number</label>
+            <input asp-for="Phone" class="edit-form-control" />
+            <span asp-validation-for="Phone" class="edit-text-danger"></span>
+        </div>
+
+        <div class="edit-form-actions">
+            <button type="submit" class="edit-btn edit-btn-save">Save Changes</button>
+            <a href="@Url.Action("Profile")" class="edit-btn edit-btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>

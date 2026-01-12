@@ -1,0 +1,289 @@
+﻿@model List<restaurant_booking.data.MenuItem>
+@{
+    ViewData["Title"] = "Order Food";
+    var categories = Model.Select(m => m.Category).Distinct().Where(c => !string.IsNullOrEmpty(c)).ToList();
+}
+
+<section id="menu-items" class="menu-section">
+    <div class="container">
+        <!-- Search & Filter -->
+        <div class="row mb-3 filter-section">
+            <div class="col-md-4 mb-3 mb-md-0">
+                <label for="searchBox">Search for a dish:</label>
+                <input type="text" id="searchBox" class="form-control" placeholder="Search for a dish..." onkeyup="filterMenuItems()" />
+            </div>
+            <div class="col-md-4">
+                <label for="categoryFilter">Category:</label>
+                <select id="categoryFilter" class="form-control" onchange="filterMenuItems()">
+                    <option value="">All Categories</option>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat">@cat</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <h2 class="text-center mb-5" style="color: #cda45e; font-weight: 700;">Choose Your Dishes</h2>
+
+        <form asp-action="Create" method="post">
+            <div class="row" id="menuItems">
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    var item = Model[i];
+                    <div class="col-md-4 mb-4 menu-card" data-name="@item.Name.ToLower()" data-category="@item.Category?.ToLower()">
+                        <div class="card h-100 shadow-sm">
+                            @if (!string.IsNullOrEmpty(item.Image))
+                            {
+                                <div class="position-relative">
+                                    <img src="@item.Image" class="card-img-top" alt="@item.Name" />
+                                    <div class="card-img-overlay">
+                                        <i class="fas fa-eye"></i> <!-- Optional: Add Font Awesome for icons -->
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="no-image">
+                                    No image available
+                                </div>
+                            }
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">@item.Name</h5>
+                                <p class="card-text">@(item.Description ?? "No description available")</p>
+                                <p class="price-text">@item.Price.ToString("N0") $</p>
+
+                                <input type="hidden" name="menuItemIds[@i]" value="@item.Id" />
+                                <div class="quantity-group">
+                                    <label class="me-2" style="color:#c69963;">Quantity:</label>
+                                    <button type="button" class="quantity-btn" onclick="updateQuantity(@i, -1)">-</button>
+                                    <input type="number" name="quantities[@i]" id="quantity-@i" class="form-control quantity-input" min="0" value="0" readonly />
+                                    <button type="button" class="quantity-btn" onclick="updateQuantity(@i, 1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn submit-btn">Order</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+
+<script>
+    const searchBox = document.getElementById("searchBox");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const menuItems = document.querySelectorAll(".menu-card");
+
+    function filterMenu() {
+        const keyword = searchBox.value.toLowerCase();
+        const category = categoryFilter.value.toLowerCase();
+
+        menuItems.forEach(card => {
+            const name = card.dataset.name;
+            const cat = card.dataset.category;
+
+            const matchesKeyword = name.includes(keyword);
+            const matchesCategory = category === "" || cat === category;
+
+            card.style.display = (matchesKeyword && matchesCategory) ? "block" : "none";
+        });
+    }
+
+    searchBox.addEventListener("input", filterMenu);
+    categoryFilter.addEventListener("change", filterMenu);
+    function updateQuantity(index, change) {
+        const input = document.getElementById(`quantity-${index}`);
+        if (input) {
+            let value = parseInt(input.value) || 0;
+            value = Math.max(0, value + change); // Ensure quantity doesn't go below 0
+            input.value = value;
+        }
+    }
+</script>
+
+<style>
+    .menu-section {
+        margin: 120px auto 40px;
+        background-color: #1a1a1a; /* Dark background matching the website */
+    }
+
+    .filter-section {
+        background-color: #2c2c2c; /* Dark gray for the filter section */
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); /* Darker shadow */
+        margin-bottom: 30px;
+    }
+
+    .filter-section .form-control {
+        background-color: #333333; /* Dark input background */
+        color: #ffffff; /* White text */
+        border: 1px solid #555555; /* Light gray border */
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 0.95rem;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .filter-section .form-control:focus {
+        border-color: #c69963; /* Gold focus border */
+        box-shadow: 0 0 5px rgba(198, 153, 99, 0.3);
+        outline: none;
+    }
+
+    .filter-section .form-control::placeholder {
+        color: #d1d1d1; /* Light gray placeholder text */
+    }
+
+    .filter-section label {
+        font-size: 0.95rem;
+        color: #d1d1d1; /* Light gray label text */
+        margin-bottom: 5px;
+    }
+
+    .menu-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .menu-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6) !important; /* Darker hover shadow */
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #2c2c2c; /* Dark gray card background */
+    }
+
+    .card-img-top {
+        height: 200px;
+        object-fit: cover;
+        position: relative;
+    }
+
+    .card-img-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5); /* Darker overlay for better contrast */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .menu-card:hover .card-img-overlay {
+        opacity: 1;
+    }
+
+    .card-img-overlay i {
+        color: #c69963; /* Gold icon */
+        font-size: 24px;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #ffffff; /* White title text */
+        margin-bottom: 10px;
+    }
+
+    .card-text {
+        font-size: 0.95rem;
+        color: #d1d1d1; /* Light gray description text */
+        margin-bottom: 10px;
+    }
+
+    .price-text {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #c69963; /* Gold price text */
+    }
+
+    .quantity-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .quantity-input {
+        width: 60px;
+        text-align: center;
+        background-color: #333333; /* Dark input background */
+        color: #ffffff; /* White text */
+        border: 1px solid #555555; /* Light gray border */
+        border-radius: 6px;
+        padding: 5px;
+        font-size: 0.9rem;
+    }
+
+    .quantity-btn {
+        width: 35px;
+        height: 35px;
+        border: none;
+        background-color: #c69963; /* Gold button background */
+        color: #ffffff; /* White text/icon */
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.3s ease;
+    }
+
+    .quantity-btn:hover {
+        background-color: #a67c47; /* Darker gold on hover */
+    }
+
+    .quantity-btn:disabled {
+        background-color: #555555; /* Gray when disabled */
+        cursor: not-allowed;
+    }
+
+    .submit-btn {
+        color: rgba(255, 255, 255, 0.7);
+        border: 2px solid #cda45e;
+        text-transform: uppercase;
+        font-size: 16px;
+        padding: 10px 40px;
+        margin: 0 5px 0 30px;
+        border-radius: 50px;
+        transition: 0.3s;
+    }
+
+    .submit-btn:hover {
+        background-color: #a67c47; /* Darker gold on hover */
+        transform: translateY(-2px);
+    }
+
+    .no-image {
+        height: 200px;
+        background-color: #333333; /* Darker placeholder background */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: #d1d1d1; /* Light gray text */
+        text-align: center;
+        padding: 20px;
+    }
+
+    .section-heading {
+        color: #ffffff; /* White heading */
+        font-weight: 700;
+    }
+</style>

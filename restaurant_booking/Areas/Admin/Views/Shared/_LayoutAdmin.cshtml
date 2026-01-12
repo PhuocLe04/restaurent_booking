@@ -1,0 +1,540 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Restaurant Admin</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Global Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1c2526 100%);
+            color: #e6e6e6;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(46, 139, 87, 0.05), transparent);
+            z-index: -1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: min(20%, 260px);
+            height: 100vh;
+            background: rgba(20, 20, 20, 0.9);
+            backdrop-filter: blur(12px);
+            color: #e6e6e6;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8), inset 0 0 10px rgba(205, 164, 94, 0.1);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 1000;
+            scrollbar-width: thin;
+            scrollbar-color: #d4af37 #141414;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #141414;
+        }
+
+        .sidebar.hidden {
+            transform: translateX(-100%);
+        }
+
+        .sidebar h3 {
+            display: flex;
+            align-items: center;
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #d4af37, #a67c47);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar h3 img {
+            width: 32px;
+            height: 32px;
+            margin-left: 0.75rem;
+            filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.5));
+        }
+
+        .sidebar .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #d4af37, transparent);
+            margin: 1.5rem 0;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            background: transparent;
+            color: #e6e6e6;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            position: relative;
+            opacity: 0.7;
+            transform: translateX(-10px);
+            transition: opacity 0.5s ease, transform 0.5s ease, background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .sidebar a.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .sidebar a i {
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar a:hover {
+            background: rgba(212, 175, 55, 0.15);
+            color: #d4af37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .sidebar a:hover i {
+            transform: scale(1.15);
+        }
+
+        .sidebar a::before {
+            content: '';
+            position: absolute;
+            left: -1rem;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, #d4af37, #2e8b57);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar a:hover::before {
+            opacity: 1;
+        }
+
+        /* Specific Styling for Reservation Link */
+        .sidebar a.reservation-link i {
+            color: #2e8b57; /* Green icon color for reservation */
+        }
+
+        .sidebar a.reservation-link:hover {
+            background: rgba(46, 139, 87, 0.15); /* Greenish background on hover */
+            color: #2e8b57; /* Green text on hover */
+            box-shadow: 0 0 15px rgba(46, 139, 87, 0.3);
+        }
+
+        .sidebar a.reservation-link:hover i {
+            transform: scale(1.2); /* Slightly larger scale on hover */
+        }
+
+        .sidebar a.reservation-link::before {
+            background: linear-gradient(to bottom, #d4af37, #2e8b57); /* Same as other links */
+        }
+
+        /* Navbar */
+        .navbar {
+            width: calc(100% - min(20%, 260px));
+            margin-left: min(20%, 260px);
+            background: rgba(30, 30, 30, 0.9);
+            backdrop-filter: blur(12px);
+            color: #e6e6e6;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(212, 175, 55, 0.1);
+            position: fixed;
+            top: 0;
+            z-index: 900;
+            transition: width 0.5s ease, margin-left 0.5s ease;
+        }
+
+        .navbar.full-width {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .navbar .menu-toggle {
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: #e6e6e6;
+            cursor: pointer;
+            margin-right: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar .menu-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .navbar .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #d4af37, #a67c47);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-right: 1.5rem;
+        }
+
+        .navbar .breadcrumb {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+            flex-grow: 1;
+        }
+
+        .navbar .breadcrumb a {
+            color: #e6e6e6;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .navbar .breadcrumb a:hover {
+            color: #d4af37;
+        }
+
+        .navbar .search-icon {
+            font-size: 1.2rem;
+            color: #d4af37;
+            margin-right: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar .search-icon:hover {
+            transform: scale(1.2);
+        }
+
+        .navbar .clock {
+            font-size: 0.9rem;
+            color: #d4af37;
+            margin-right: 1.5rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+        }
+
+        .navbar .user-profile {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .navbar .user-profile:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .navbar .user-profile img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.5);
+        }
+
+        .navbar .user-profile span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .navbar .user-profile .dropdown {
+            position: absolute;
+            top: 3rem;
+            right: 0;
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+        }
+
+        .navbar .user-profile:hover .dropdown {
+            max-height: 200px;
+            opacity: 1;
+        }
+
+        .navbar .user-profile .dropdown a {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: #e6e6e6;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .navbar .user-profile .dropdown a:hover {
+            background: #d4af37;
+            color: #1a1a1a;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: min(20%, 260px);
+            padding: 6rem 2rem 2rem;
+            width: calc(100% - min(20%, 260px));
+            min-height: 100vh;
+            position: relative;
+            transition: width 0.5s ease, margin-left 0.5s ease;
+        }
+
+        .main-content.full-width {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .main-content .welcome-message {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            text-shadow: 0 0 5px rgba(212, 175, 55, 0.3);
+        }
+
+        .content-card {
+            background: rgba(35, 35, 35, 0.9);
+            backdrop-filter: blur(12px);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.5), 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            position: relative;
+            opacity: 0.8;
+            transition: opacity 0.5s ease;
+        }
+
+        .content-card:hover {
+            opacity: 1;
+        }
+
+        .content-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.05), rgba(46, 139, 87, 0.05));
+            z-index: -1;
+            border-radius: 15px;
+        }
+
+        /* Buttons */
+        .button {
+            background: linear-gradient(90deg, #d4af37, #a67c47);
+            color: #1a1a1a;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .button:hover::before {
+            left: 100%;
+        }
+
+        .button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Overlay for Sidebar Toggle */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .overlay.active {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <h3>
+            Restaurant <img src="https://cdn-icons-png.freepik.com/512/1996/1996055.png" alt="Restaurant Icon" />
+        </h3>
+        <div class="divider"></div>
+        <a asp-area="Admin" asp-controller="HomeAdmin" asp-action="Index" class="sidebar-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a asp-area="Admin" asp-controller="UserAdmin" asp-action="Index" class="sidebar-link"><i class="fas fa-users"></i> Users</a>
+        <a asp-area="Admin" asp-controller="MenuAdmin" asp-action="Index" class="sidebar-link"><i class="fas fa-utensils"></i> Menu</a>
+        <a asp-area="Admin" asp-controller="BlogAdmin" asp-action="Index" class="sidebar-link"><i class="fas fa-blog"></i> Blog</a>
+        <a asp-area="Admin" asp-controller="TableAdmin" asp-action="Index" class="sidebar-link"><i class="fas fa-chair"></i> Table</a>
+        <a asp-area="Admin" asp-controller="ReservationAdmin" asp-action="Index" class="sidebar-link reservation-link"><i class="fas fa-calendar-check"></i> Reservation</a>
+        <a asp-area="Admin" asp-controller="OrderAdmin" asp-action="Index" class="sidebar-link"><i class="fas fa-shopping-cart"></i> Order</a>
+        <a asp-area="Admin" asp-controller="Statistics" asp-action="Index" class="sidebar-link"><i class="fas fa-chart-bar"></i> Reports</a>
+    </div>
+
+    <!-- Overlay for Sidebar Toggle -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Navbar -->
+    <div class="navbar" id="navbar">
+        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+        <div class="title">Admin Dashboard</div>
+        <div class="breadcrumb">
+            <a asp-area="Admin" asp-controller="HomeAdmin" asp-action="Index">Admin</a> > @ViewBag.Title
+        </div>
+        <i class="fas fa-search search-icon"></i>
+        <div class="clock" id="clock"></div>
+        <div class="user-profile">
+            <img src="https://cdn-icons-png.freepik.com/512/149/149071.png" alt="User Avatar" />
+            <span>Admin</span>
+            <div class="dropdown">
+                <a href="/User/Logout">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="welcome-message">Welcome, Admin!</div>
+        <div class="content-card">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script>
+        // Sidebar Toggle with Debouncing
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const navbar = document.getElementById('navbar');
+        const mainContent = document.getElementById('mainContent');
+        const overlay = document.getElementById('overlay');
+        let isToggling = false;
+
+        function toggleSidebar() {
+            if (isToggling) return;
+            isToggling = true;
+
+            const isHidden = sidebar.classList.contains('hidden');
+            if (isHidden) {
+                // Show sidebar
+                sidebar.classList.remove('hidden');
+                navbar.classList.remove('full-width');
+                mainContent.classList.remove('full-width');
+                overlay.classList.add('active');
+            } else {
+                // Hide sidebar
+                sidebar.classList.add('hidden');
+                navbar.classList.add('full-width');
+                mainContent.classList.add('full-width');
+                overlay.classList.remove('active');
+            }
+
+            // Reset toggle state after transition
+            setTimeout(() => {
+                isToggling = false;
+            }, 500); // Match the transition duration (0.5s)
+        }
+
+        menuToggle.addEventListener('click', toggleSidebar);
+
+        overlay.addEventListener('click', () => {
+            if (!sidebar.classList.contains('hidden')) {
+                toggleSidebar();
+            }
+        });
+
+        // Simulate Fade-In for Sidebar Links
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+        sidebarLinks.forEach((link, index) => {
+            setTimeout(() => {
+                link.classList.add('visible');
+            }, index * 100);
+        });
+
+        // Real-Time Clock
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Ensure overlay is hidden on page load if sidebar is hidden
+        window.addEventListener('load', () => {
+            if (sidebar.classList.contains('hidden')) {
+                overlay.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

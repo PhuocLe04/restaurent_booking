@@ -1,0 +1,588 @@
+﻿@{
+    var menuItems = (List<restaurant_booking.data.MenuItem>)ViewBag.MenuItems;
+    var categories = menuItems.Select(x => x.Category).Distinct().ToList();
+}
+<main class="main">
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section dark-background">
+
+        <img src="img/hero-bg.jpg" alt="" data-aos="fade-in">
+
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 d-flex flex-column align-items-center align-items-lg-start">
+                    <h2 data-aos="fade-up" data-aos-delay="100">Welcome to <span>Restaurantly</span></h2>
+                    <p data-aos="fade-up" data-aos-delay="200">Delivering great food for more than 8 years!</p>
+                    <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
+                        <a href="#menu" class="cta-btn">Our Menu</a>
+                        <a asp-controller="Table" asp-action="Create" class="cta-btn">Book a Table</a>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-flex align-items-center justify-content-center mt-5 mt-lg-0">
+                    <a href="https://www.youtube.com/watch?v=teEwaAgehvY" class="glightbox pulsating-play-btn"></a>
+                </div>
+            </div>
+        </div>
+
+    </section><!-- /Hero Section -->
+    <!-- About Section -->
+    <section id="about" class="about section">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row gy-4">
+                <div class="col-lg-6 order-1 order-lg-2">
+                    <img src="img/about.jpg" class="img-fluid about-img" alt="">
+                </div>
+                <div class="col-lg-6 order-2 order-lg-1 content">
+                    <h3>Professional and Reliable Services</h3>
+                    <p class="fst-italic">
+                        We are committed to delivering high-quality services with professionalism and integrity, ensuring customer satisfaction at every step.
+                    </p>
+                    <ul>
+                        <li><i class="bi bi-check2-all"></i> <span>We provide customized solutions to meet your unique needs.</span></li>
+                        <li><i class="bi bi-check2-all"></i> <span>Our team ensures timely and effective service delivery.</span></li>
+                        <li><i class="bi bi-check2-all"></i> <span>We strive to exceed expectations with attention to detail and customer care.</span></li>
+                    </ul>
+                    <p>
+                        Your satisfaction is our priority. We work closely with you to ensure every project is completed to the highest standard with clear communication and support.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section><!-- /About Section -->
+    <!-- Why Us Section -->
+    <section id="why-us" class="why-us section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>WHY US</h2>
+            <p>Why Choose Our Restaurant</p>
+        </div><!-- End Section Title -->
+
+        <div class="container">
+
+            <div class="row gy-4">
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-item">
+                        <span>01</span>
+                        <h4><a href="" class="stretched-link">Lorem Ipsum</a></h4>
+                        <p>Ulamco laboris nisi ut aliquip ex ea commodo consequat. Et consectetur ducimus vero placeat</p>
+                    </div>
+                </div><!-- Card Item -->
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-item">
+                        <span>02</span>
+                        <h4><a href="" class="stretched-link">Repellat Nihil</a></h4>
+                        <p>Dolorem est fugiat occaecati voluptate velit esse. Dicta veritatis dolor quod et vel dire leno para dest</p>
+                    </div>
+                </div><!-- Card Item -->
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="card-item">
+                        <span>03</span>
+                        <h4><a href="" class="stretched-link">Ad ad velit qui</a></h4>
+                        <p>Molestiae officiis omnis illo asperiores. Aut doloribus vitae sunt debitis quo vel nam quis</p>
+                    </div>
+                </div><!-- Card Item -->
+
+            </div>
+
+        </div>
+
+    </section><!-- /Why Us Section -->
+    <!-- Menu Section -->
+    <section id="menu" class="menu section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Menu</h2>
+            <p>Check Our Tasty Menu</p>
+        </div><!-- End Section Title -->
+
+
+        <div class="container isotope-layout" data-default-filter="*" data-layout="masonry" data-sort="original-order">
+
+            <!-- Menu Categories -->
+            <div class="row" data-aos="fade-up" data-aos-delay="100">
+                <div class="col-lg-12 d-flex justify-content-center">
+                    <ul class="menu-filters isotope-filters">
+                        <li data-filter="*" class="filter-active">Tất cả</li>
+                        @foreach (var category in categories)
+                        {
+                            var categoryClass = category.ToLower().Replace(" ", "-").Replace(".", "").Replace(",", "");
+                            <li data-filter=".filter-@categoryClass">@category</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Menu Items -->
+            <div class="row isotope-container" data-aos="fade-up" data-aos-delay="200">
+                @foreach (var item in menuItems)
+                {
+                    var categoryClass = item.Category.ToLower().Replace(" ", "-").Replace(".", "").Replace(",", "");
+                    <div class="col-lg-6 menu-item isotope-item filter-@categoryClass">
+                        <div class="menu-card">
+                            <img src="@item.Image" class="menu-img" alt="@item.Name">
+                            <div class="menu-content">
+                                <h5 class="menu-title">@item.Name</h5>
+                                <span class="menu-price">@item.Price.ToString("C0")</span>
+                            </div>
+                            <p class="menu-description">@item.Description</p>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="row mt-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="col-lg-12 d-flex justify-content-center">
+                    <a asp-controller="Menu" asp-action="Index" class="see-more-btn">Xem thêm thực đơn</a>
+                </div>
+            </div>
+        </div>
+
+
+    </section><!-- /Menu Section -->
+    <!-- Events Section -->
+    <section id="events" class="events section">
+
+        <img class="slider-bg" src="img/events-bg.jpg" alt="" data-aos="fade-in">
+
+        <div class="container">
+
+            <div class="swiper init-swiper" data-aos="fade-up" data-aos-delay="100">
+                <script type="application/json" class="swiper-config">
+                    {
+                      "loop": true,
+                      "speed": 600,
+                      "autoplay": {
+                        "delay": 5000
+                      },
+                      "slidesPerView": "auto",
+                      "pagination": {
+                        "el": ".swiper-pagination",
+                        "type": "bullets",
+                        "clickable": true
+                      }
+                    }
+                </script>
+
+                <div class="swiper-wrapper">
+                    @if (ViewBag.Services != null)
+                    {
+                        foreach (var service in ViewBag.Services as List<restaurant_booking.data.Service>)
+                        {
+                            <div class="swiper-slide">
+                                <div class="row gy-4 event-item">
+                                    <div class="col-lg-6">
+                                        @if (!string.IsNullOrEmpty(service.Images))
+                                        {
+                                            if (service.Images.StartsWith("data:image"))
+                                            {
+                                                <img src="@service.Images" alt="@service.Name" class="menu-image" />
+                                            }
+                                            else if (service.Images.StartsWith("http://") || service.Images.StartsWith("https://"))
+                                            {
+                                                <img src="@service.Images" alt="@service.Name" class="menu-image" style="width:650px; height:400px;"/>
+                                            }
+                                            else
+                                            {
+                                                <img src="data:image/png;base64,@service.Images" alt="@service.Name" class="menu-image" />
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="no-image">No Image</span>
+                                        }
+                                    </div>
+                                    <div class="col-lg-6 pt-4 pt-lg-0 content">
+                                        <h3>@service.Name</h3>
+                                        <div class="price">
+                                            <p><span>@service.Price.ToString("C")</span></p> <!-- Hiển thị giá theo dạng tiền -->
+                                        </div>
+                                        <p class="fst-italic">
+                                            @(service.Description ?? "No description available.")
+                                        </p>
+                                        <ul>
+                                            <li><i class="bi bi-check2-circle"></i> <span>Great service guarantee</span></li>
+                                            <li><i class="bi bi-check2-circle"></i> <span>Customized for your needs</span></li>
+                                            <li><i class="bi bi-check2-circle"></i> <span>Available upon reservation</span></li>
+                                        </ul>
+                                        <p>
+                                            Book now to enjoy the best experience!
+                                        </p>
+                                    </div>
+                                </div>
+                            </div> <!-- End Slider item -->
+                        }
+                    }
+                </div>
+
+                <div class="swiper-pagination"></div>
+            </div>
+
+        </div>
+
+    </section> <!-- /Events Section -->
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="testimonials section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Testimonials</h2>
+            <p>What they're saying about us</p>
+        </div><!-- End Section Title -->
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="swiper init-swiper" data-speed="600" data-delay="5000" data-breakpoints="{ &quot;320&quot;: { &quot;slidesPerView&quot;: 1, &quot;spaceBetween&quot;: 40 }, &quot;1200&quot;: { &quot;slidesPerView&quot;: 3, &quot;spaceBetween&quot;: 40 } }">
+                <script type="application/json" class="swiper-config">
+                    {
+                      "loop": true,
+                      "speed": 600,
+                      "autoplay": {
+                        "delay": 5000
+                      },
+                      "slidesPerView": "auto",
+                      "pagination": {
+                        "el": ".swiper-pagination",
+                        "type": "bullets",
+                        "clickable": true
+                      },
+                      "breakpoints": {
+                        "320": {
+                          "slidesPerView": 1,
+                          "spaceBetween": 40
+                        },
+                        "1200": {
+                          "slidesPerView": 3,
+                          "spaceBetween": 20
+                        }
+                      }
+                    }
+                </script>
+                <div class="swiper-wrapper">
+
+                    <div class="swiper-slide">
+                        <div class="testimonial-item" "=" ">
+                            <p>
+                                <i class=" bi bi-quote quote-icon-left"></i>
+                                <span>Proin iaculis purus consequat sem cure digni ssim donec porttitora entum suscipit rhoncus. Accusantium quam, ultricies eget id, aliquam eget nibh et. Maecen aliquam, risus at semper.</span>
+                                <i class="bi bi-quote quote-icon-right"></i>
+                            </p>
+                            <img src="img/testimonials/testimonials-1.jpg" class="testimonial-img" alt="">
+                            <h3>Saul Goodman</h3>
+                            <h4>Ceo &amp; Founder</h4>
+                        </div>
+                    </div><!-- End testimonial item -->
+
+                    <div class="swiper-slide">
+                        <div class="testimonial-item">
+                            <p>
+                                <i class="bi bi-quote quote-icon-left"></i>
+                                <span>Export tempor illum tamen malis malis eram quae irure esse labore quem cillum quid malis quorum velit fore eram velit sunt aliqua noster fugiat irure amet legam anim culpa.</span>
+                                <i class="bi bi-quote quote-icon-right"></i>
+                            </p>
+                            <img src="img/testimonials/testimonials-2.jpg" class="testimonial-img" alt="">
+                            <h3>Sara Wilsson</h3>
+                            <h4>Designer</h4>
+                        </div>
+                    </div><!-- End testimonial item -->
+
+                    <div class="swiper-slide">
+                        <div class="testimonial-item">
+                            <p>
+                                <i class="bi bi-quote quote-icon-left"></i>
+                                <span>Enim nisi quem export duis labore cillum quae magna enim sint quorum nulla quem veniam duis minim tempor labore quem eram duis noster aute amet eram fore quis sint minim.</span>
+                                <i class="bi bi-quote quote-icon-right"></i>
+                            </p>
+                            <img src="img/testimonials/testimonials-3.jpg" class="testimonial-img" alt="">
+                            <h3>Jena Karlis</h3>
+                            <h4>Store Owner</h4>
+                        </div>
+                    </div><!-- End testimonial item -->
+
+                    <div class="swiper-slide">
+                        <div class="testimonial-item">
+                            <p>
+                                <i class="bi bi-quote quote-icon-left"></i>
+                                <span>Fugiat enim eram quae cillum dolore dolor amet nulla culpa multos export minim fugiat dolor enim duis veniam ipsum anim magna sunt elit fore quem dolore labore illum veniam.</span>
+                                <i class="bi bi-quote quote-icon-right"></i>
+                            </p>
+                            <img src="img/testimonials/testimonials-4.jpg" class="testimonial-img" alt="">
+                            <h3>Matt Brandon</h3>
+                            <h4>Freelancer</h4>
+                        </div>
+                    </div><!-- End testimonial item -->
+
+                    <div class="swiper-slide">
+                        <div class="testimonial-item">
+                            <p>
+                                <i class="bi bi-quote quote-icon-left"></i>
+                                <span>Quis quorum aliqua sint quem legam fore sunt eram irure aliqua veniam tempor noster veniam sunt culpa nulla illum cillum fugiat legam esse veniam culpa fore nisi cillum quid.</span>
+                                <i class="bi bi-quote quote-icon-right"></i>
+                            </p>
+                            <img src="img/testimonials/testimonials-5.jpg" class="testimonial-img" alt="">
+                            <h3>John Larson</h3>
+                            <h4>Entrepreneur</h4>
+                        </div>
+                    </div><!-- End testimonial item -->
+
+                </div>
+                <div class="swiper-pagination"></div>
+            </div>
+
+        </div>
+
+    </section><!-- /Testimonials Section -->
+    <!-- Gallery Section -->
+    <section id="gallery" class="gallery section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Gallery</h2>
+            <p>Some photos from Our Restaurant</p>
+        </div><!-- End Section Title -->
+
+        <div class="container-fluid" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row g-0">
+
+                <div class="col-lg-3 col-md-4">
+                    <div class="gallery-item">
+                        <a href="img/gallery/gallery-1.jpg" class="glightbox" data-gallery="images-gallery">
+                            <img src="img/gallery/gallery-1.jpg" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                </div><!-- End Gallery Item -->
+
+                <div class="col-lg-3 col-md-4">
+                    <div class="gallery-item">
+                        <a href="img/gallery/gallery-2.jpg" class="glightbox" data-gallery="images-gallery">
+                            <img src="img/gallery/gallery-2.jpg" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                </div><!-- End Gallery Item -->
+
+                <div class="col-lg-3 col-md-4">
+                    <div class="gallery-item">
+                        <a href="img/gallery/gallery-3.jpg" class="glightbox" data-gallery="images-gallery">
+                            <img src="img/gallery/gallery-3.jpg" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                </div><!-- End Gallery Item -->
+
+                <div class="col-lg-3 col-md-4">
+                    <div class="gallery-item">
+                        <a href="img/gallery/gallery-4.jpg" class="glightbox" data-gallery="images-gallery">
+                            <img src="img/gallery/gallery-4.jpg" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                </div><!-- End Gallery Item -->
+
+                <div class="col-lg-3 col-md-4">
+                    <div class="gallery-item">
+                        <a href="img/gallery/gallery-5.jpg" class="glightbox" data-gallery="images-gallery">
+                            <img src="img/gallery/gallery-5.jpg" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                </div><!-- End Gallery Item -->
+
+                <div class="col-lg-3 col-md-4">
+                    <div class="gallery-item">
+                        <a href="img/gallery/gallery-6.jpg" class="glightbox" data-gallery="images-gallery">
+                            <img src="img/gallery/gallery-6.jpg" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                </div><!-- End Gallery Item -->
+
+                <div class="col-lg-3 col-md-4">
+                    <div class="gallery-item">
+                        <a href="img/gallery/gallery-7.jpg" class="glightbox" data-gallery="images-gallery">
+                            <img src="img/gallery/gallery-7.jpg" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                </div><!-- End Gallery Item -->
+
+                <div class="col-lg-3 col-md-4">
+                    <div class="gallery-item">
+                        <a href="img/gallery/gallery-8.jpg" class="glightbox" data-gallery="images-gallery">
+                            <img src="img/gallery/gallery-8.jpg" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                </div><!-- End Gallery Item -->
+
+            </div>
+
+        </div>
+
+    </section><!-- /Gallery Section -->
+    <!-- Chefs Section -->
+    <section id="chefs" class="chefs section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Team</h2>
+            <p>Necessitatibus eius consequatur</p>
+        </div><!-- End Section Title -->
+
+        <div class="container">
+
+            <div class="row gy-4">
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="member">
+                        <img src="img/chefs/chefs-1.jpg" class="img-fluid" alt="">
+                        <div class="member-info">
+                            <div class="member-info-content">
+                                <h4>Walter White</h4>
+                                <span>Master Chef</span>
+                            </div>
+                            <div class="social">
+                                <a href=""><i class="bi bi-twitter-x"></i></a>
+                                <a href=""><i class="bi bi-facebook"></i></a>
+                                <a href=""><i class="bi bi-instagram"></i></a>
+                                <a href=""><i class="bi bi-linkedin"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- End Team Member -->
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="member">
+                        <img src="img/chefs/chefs-2.jpg" class="img-fluid" alt="">
+                        <div class="member-info">
+                            <div class="member-info-content">
+                                <h4>Sarah Jhonson</h4>
+                                <span>Patissier</span>
+                            </div>
+                            <div class="social">
+                                <a href=""><i class="bi bi-twitter-x"></i></a>
+                                <a href=""><i class="bi bi-facebook"></i></a>
+                                <a href=""><i class="bi bi-instagram"></i></a>
+                                <a href=""><i class="bi bi-linkedin"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- End Team Member -->
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="member">
+                        <img src="img/chefs/chefs-3.jpg" class="img-fluid" alt="">
+                        <div class="member-info">
+                            <div class="member-info-content">
+                                <h4>William Anderson</h4>
+                                <span>Cook</span>
+                            </div>
+                            <div class="social">
+                                <a href=""><i class="bi bi-twitter-x"></i></a>
+                                <a href=""><i class="bi bi-facebook"></i></a>
+                                <a href=""><i class="bi bi-instagram"></i></a>
+                                <a href=""><i class="bi bi-linkedin"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- End Team Member -->
+
+            </div>
+
+        </div>
+
+    </section><!-- /Chefs Section -->
+    <!-- Contact Section -->
+    <section id="contact" class="contact section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Contact</h2>
+            <p>Contact Us</p>
+        </div><!-- End Section Title -->
+
+        <div class="mb-5" data-aos="fade-up" data-aos-delay="200">
+            <iframe style="border:0; width: 100%; height: 400px;" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d82741.09728026556!2d106.7040192762702!3d10.801620366265471!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317527098834fe7d%3A0x814d72a39c8b60a!2zVHLGsOG7nW5nIMSQ4bqhaSBo4buNYyBRdeG7kWMgdOG6vyBTw6BpIEfDsm4gU0lV!5e0!3m2!1svi!2s!4v1745606221035!5m2!1svi!2s" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div><!-- End Google Maps -->
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row gy-4">
+
+                <div class="col-lg-4">
+                    <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="300">
+                        <i class="bi bi-geo-alt flex-shrink-0"></i>
+                        <div>
+                            <h3>Location</h3>
+                            <p>8C Tong Huu Dinh Street, Thu Duc, Ho Chi Minh, VietNam</p>
+                        </div>
+                    </div><!-- End Info Item -->
+
+                    <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
+                        <i class="bi bi-telephone flex-shrink-0"></i>
+                        <div>
+                            <h3>Open Hours</h3>
+                            <p>Monday-Saturday:<br>11:00 AM - 2300 PM</p>
+                        </div>
+                    </div><!-- End Info Item -->
+
+                    <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
+                        <i class="bi bi-telephone flex-shrink-0"></i>
+                        <div>
+                            <h3>Call Us</h3>
+                            <p>+84 358777123</p>
+                        </div>
+                    </div><!-- End Info Item -->
+
+                    <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="500">
+                        <i class="bi bi-envelope flex-shrink-0"></i>
+                        <div>
+                            <h3>Email Us</h3>
+                            <p>KhangVoKhangVo.com</p>
+                        </div>
+                    </div><!-- End Info Item -->
+
+                </div>
+
+                <div class="col-lg-8">
+                    <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="200">
+                        <div class="row gy-4">
+
+                            <div class="col-md-6">
+                                <input type="text" name="name" class="form-control" placeholder="Your Name" required="">
+                            </div>
+
+                            <div class="col-md-6 ">
+                                <input type="email" class="form-control" name="email" placeholder="Your Email" required="">
+                            </div>
+
+                            <div class="col-md-12">
+                                <input type="text" class="form-control" name="subject" placeholder="Subject" required="">
+                            </div>
+
+                            <div class="col-md-12">
+                                <textarea class="form-control" name="message" rows="6" placeholder="Message" required=""></textarea>
+                            </div>
+
+                            <div class="col-md-12 text-center">
+                                <div class="loading">Loading</div>
+                                <div class="error-message"></div>
+                                <div class="sent-message">Your message has been sent. Thank you!</div>
+
+                                <button type="submit">Send Message</button>
+                            </div>
+
+                        </div>
+                    </form>
+                </div><!-- End Contact Form -->
+
+            </div>
+
+        </div>
+
+    </section><!-- /Contact Section -->
+
+</main>

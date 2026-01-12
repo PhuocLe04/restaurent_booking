@@ -1,0 +1,187 @@
+﻿@model restaurant_booking.data.Reservation
+@{
+    ViewData["Title"] = "Reservation Details";
+}
+
+<style>
+    .details-section {
+        padding: 40px 0;
+        background-color: #1a1a1a; 
+    }
+
+    .details-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: #2c2c2c;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        color: #d1d1d1;
+    }
+
+    .section-heading {
+        color: #cda45e; 
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 2rem;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #444444; 
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #c69963; 
+        font-size: 1rem;
+    }
+
+    .detail-value {
+        color: #d1d1d1; 
+        font-size: 1rem;
+    }
+
+    .menu-items-wrapper {
+        max-height: 350px;
+        overflow-y: auto;
+        margin: 20px 0;
+        border-radius: 8px;
+        background-color: #333333;
+    }
+    .menu-items-table {
+        background-color: #333333; 
+        color: #d1d1d1; 
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 20px 0;
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .menu-items-table thead {
+        background-color: #c69963;
+        color: #ffffff; 
+    }
+
+    .menu-items-table th, .menu-items-table td {
+        padding: 15px;
+        vertical-align: middle;
+        border: none;
+    }
+
+    .menu-items-table tbody tr {
+        transition: background-color 0.3s ease;
+    }
+
+    .menu-items-table tbody tr:hover {
+        background-color: #444444; 
+    }
+
+    .no-items-message {
+        color: #d1d1d1; 
+        font-style: italic;
+        text-align: center;
+        font-size: 1.1rem;
+        margin: 20px 0;
+    }
+
+    .back-btn {
+        color: rgba(255, 255, 255, 0.7);
+        border: 2px solid #cda45e;
+        text-transform: uppercase;
+        font-size: 14px;
+        padding: 8px 20px;
+        border-radius: 50px;
+        transition: 0.3s;
+        background-color: transparent;
+        display: block;
+        margin: 30px auto 0;
+        text-align: center;
+    }
+
+    .back-btn:hover {
+        background-color: #a67c47; 
+        transform: translateY(-2px);
+        color: #fff;
+    }
+</style>
+
+<section class="details-section">
+    <div class="container">
+        <h2 class="section-heading">@ViewData["Title"]</h2>
+
+        <div class="details-container">
+            <div class="detail-item">
+                <span class="detail-label">Reservation ID:</span>
+                <span class="detail-value">@Model.Id</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Customer:</span>
+                <span class="detail-value">@(Model.User?.FullName ?? "N/A")</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Table Number:</span>
+                <span class="detail-value">@(Model.Table?.TableNumber ?? "N/A")</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Status:</span>
+                <span class="detail-value">@(Model.Status ?? "N/A")</span>
+            </div>
+
+            <h3 class="detail-label mt-4">Ordered Items:</h3>
+            @if (Model.Orders == null || !Model.Orders.Any())
+            {
+                <p class="no-items-message">No items in this reservation.</p>
+            }
+            else
+            {
+                <div class="menu-items-wrapper">
+                    <table class="menu-items-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Item Name</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.Orders)
+                            {
+                                <tr>
+                                    <td>@order.Id</td>
+                                    <td>@(order.MenuItem?.Name ?? "N/A")</td>
+                                    <td>@order.Quantity</td>
+                                    <td>@(order.MenuItem?.Price != null ? order.MenuItem.Price.ToString("N0") + " USD" : "N/A")</td>
+                                    <td>@order.TotalPrice.ToString("N0") USD</td>
+                                    <td>@order.Status</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            }
+
+            <div class="detail-item mt-4">
+                <span class="detail-label">Total Reservation Value:</span>
+                <span class="detail-value">
+                    @{
+                        var total = Model.Orders?.Sum(o => o.TotalPrice) ?? 0;
+                    }
+                    @total.ToString("N0") USD
+                </span>
+            </div>
+
+            <a asp-action="Index" asp-controller="OrderAdmin" class="back-btn">Back</a>
+        </div>
+    </div>
+</section>

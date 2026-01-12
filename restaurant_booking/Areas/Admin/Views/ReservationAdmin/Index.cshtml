@@ -1,0 +1,411 @@
+﻿@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "Reservation List";
+}
+
+<style>
+    /* Container Styles */
+    .container {
+        padding: 2rem 2rem;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1a1a1a, #2a2a2a);
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Header Styles */
+    h2 {
+        font-family: 'Playfair Display', serif, Arial, sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #cda45e;
+        text-align: center;
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+        text-shadow: 0 0 8px rgba(205, 164, 94, 0.3);
+        letter-spacing: 0.06em;
+    }
+
+    /* Action Bar */
+    .action-bar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 1.5rem;
+    }
+
+    .create-reservation-btn {
+        background: #cda45e;
+        color: #1a1a1a;
+        padding: 0.7rem 1.5rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-family: 'Poppins', sans-serif, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 3px 10px rgba(205, 164, 94, 0.4);
+    }
+
+    .create-reservation-btn:hover {
+        background: #d1b068;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(205, 164, 94, 0.6);
+    }
+
+    /* Filter Section */
+    .search-filter-bar {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        background: rgba(40, 40, 40, 0.9);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        border: 1px solid rgba(205, 164, 94, 0.2);
+    }
+
+    .filter-group {
+        position: relative;
+        flex: 1;
+        min-width: 200px;
+        max-width: 300px;
+    }
+
+    .search-input,
+    .date-filter,
+    .filter-select {
+        background: #2a2a2a;
+        border: 1px solid rgba(205, 164, 94, 0.5);
+        border-radius: 4px;
+        padding: 0.5rem 1rem;
+        color: #e6e6e6;
+        font-family: 'Poppins', sans-serif, Arial, sans-serif;
+        font-size: 0.9rem;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus,
+    .date-filter:focus,
+    .filter-select:focus {
+        outline: none;
+        border-color: #d1b068;
+        box-shadow: 0 0 8px rgba(205, 164, 94, 0.3);
+    }
+
+    .search-input::placeholder {
+        color: #a0a0a0;
+        font-style: italic;
+    }
+
+    .filter-select {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        padding-right: 2rem;
+        cursor: pointer;
+    }
+
+
+    .clear-button {
+        background: transparent;
+        border: 1px solid #d9534f;
+        color: #d9534f;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        font-family: 'Poppins', sans-serif, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .clear-button:hover {
+        background: #d9534f;
+        color: #e6e6e6;
+        box-shadow: 0 3px 10px rgba(217, 83, 79, 0.4);
+    }
+
+    /* Table Container */
+    .table-container {
+        background: rgba(35, 35, 35, 0.95);
+        border-radius: 8px;
+        border: 1px solid rgba(205, 164, 94, 0.2);
+        padding: 0;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+
+    /* Table Styles */
+    .table {
+        width: 100%;
+        color: #e6e6e6;
+        border-collapse: collapse;
+        font-family: 'Poppins', sans-serif, Arial, sans-serif;
+    }
+
+    .table thead tr {
+        background: #cda45e;
+        color: #1a1a1a;
+    }
+
+    .table thead th {
+        padding: 0.8rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        text-align: center;
+    }
+
+    .table tbody tr {
+        background: #2a2a2a;
+        border-bottom: 1px solid rgba(205, 164, 94, 0.1);
+        transition: opacity 0.5s ease;
+        opacity: 0;
+    }
+
+    .table tbody tr.visible {
+        opacity: 1;
+    }
+
+    .table tbody td {
+        padding: 0.8rem;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+
+    /* Status Badge */
+    .badge {
+        font-size: 0.8rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-weight: 500;
+        display: inline-block;
+    }
+
+    .status-pending {
+        background: #cda45e;
+        color: #1a1a1a;
+    }
+
+    .status-confirmed {
+        background: #28a745;
+        color: #ffffff;
+    }
+
+    .status-canceled {
+        background: #d9534f;
+        color: #ffffff;
+    }
+
+    .status-completed {
+        background: #6c757d;
+        color: #ffffff;
+    }
+
+    /* Action Buttons */
+    .action-btn {
+        background: transparent;
+        border: none;
+        color: #cda45e;
+        font-size: 0.85rem;
+        padding: 0.3rem 0.6rem;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .action-btn.delete {
+        color: #d9534f;
+    }
+
+    .action-btn:hover {
+        color: #d1b068;
+    }
+
+    .action-btn.delete:hover {
+        color: #e66461;
+    }
+
+    /* Miscellaneous */
+    .text-muted {
+        color: #e6e6e6 !important;
+        font-size: 1.1rem;
+        text-align: center;
+        padding: 2.5rem;
+        font-style: italic;
+    }
+
+    .d-flex {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+    }
+</style>
+
+<div class="container">
+    <h2>@ViewData["Title"]</h2>
+
+    <div class="action-bar">
+        <a asp-action="Create" class="create-reservation-btn">Create New Reservation</a>
+    </div>
+
+    <div class="search-filter-bar">
+        <div class="filter-group">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search by Full Name...">
+        </div>
+        <div class="filter-group">
+            <input type="date" class="date-filter" id="dateFilter">
+        </div>
+        <div class="filter-group">
+            <select class="filter-select" id="sortSelect">
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+            </select>
+        </div>
+        <button type="button" id="clearFilters" class="clear-button">Clear Filters</button>
+    </div>
+
+    <div class="table-container">
+        <table class="table" id="reservationTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Table</th>
+                    <th>Service</th>
+                    <th>Full Name</th>
+                    <th>Time</th>
+                    <th>Guests</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var r in Model)
+                    {
+                        <tr class="table-row" data-username="@r.UserName" data-date="@r.ReservationTime.ToString("yyyy-MM-dd")">
+                            <td>@r.Id</td>
+                            <td>@r.TableNumber</td>
+                            <td>@r.ServiceName</td>
+                            <td>@r.UserName</td>
+                            <td>@r.ReservationTime.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@r.NumGuests</td>
+                            <td>
+                                <span class="badge status-@r.Status.ToLower()">@r.Status</span>
+                            </td>
+                            <td>
+                                <div class="d-flex">
+                                    <a asp-action="Details" asp-route-id="@r.Id" class="action-btn">View</a>
+                                    <a asp-action="Edit" asp-route-id="@r.Id" class="action-btn">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@r.Id" class="action-btn delete">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-muted">No reservations found. Try creating a new reservation!</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Store reservation data for filtering and sorting
+    const reservations = [];
+    document.querySelectorAll('#reservationTable tbody tr.table-row').forEach(row => {
+        reservations.push({
+            element: row,
+            username: row.getAttribute('data-username')?.toLowerCase() || '',
+            date: row.getAttribute('data-date') || ''
+        });
+    });
+
+    // Search by UserName
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', filterTable);
+
+    // Filter by Date
+    const dateFilter = document.getElementById('dateFilter');
+    dateFilter.addEventListener('change', filterTable);
+
+    // Sort by Date
+    const sortSelect = document.getElementById('sortSelect');
+    sortSelect.addEventListener('change', sortTable);
+
+    // Clear Filters
+    const clearFiltersBtn = document.getElementById('clearFilters');
+    clearFiltersBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        dateFilter.value = '';
+        sortSelect.value = 'newest';
+        filterTable();
+        sortTable();
+    });
+
+    // Filter function
+    function filterTable() {
+        const searchText = searchInput.value.toLowerCase().trim();
+        const selectedDate = dateFilter.value;
+
+        reservations.forEach(reservation => {
+            const matchesUsername = reservation.username.includes(searchText);
+            const matchesDate = selectedDate ? reservation.date === selectedDate : true;
+
+            if (matchesUsername && matchesDate) {
+                reservation.element.style.display = '';
+                reservation.element.classList.add('visible');
+            } else {
+                reservation.element.style.display = 'none';
+            }
+        });
+    }
+
+    // Sort function
+    function sortTable() {
+        const sortOrder = sortSelect.value;
+        const tbody = document.querySelector('#reservationTable tbody');
+
+        reservations.sort((a, b) => {
+            const dateA = a.date;
+            const dateB = b.date;
+
+            if (!dateA && !dateB) return 0;
+            if (!dateA) return 1;
+            if (!dateB) return -1;
+
+            if (sortOrder === 'newest') {
+                return new Date(dateB) - new Date(dateA);
+            } else {
+                return new Date(dateA) - new Date(dateB);
+            }
+        });
+
+        // Re-append rows in sorted order
+        reservations.forEach(reservation => {
+            reservation.element.classList.remove('visible');
+            tbody.appendChild(reservation.element);
+            reservation.element.classList.add('visible');
+        });
+
+        // Reapply filters after sorting
+        filterTable();
+    }
+
+    // Add visible class to rows on page load to trigger opacity transition
+    document.addEventListener('DOMContentLoaded', () => {
+        const rows = document.querySelectorAll('#reservationTable tbody tr.table-row');
+        rows.forEach(row => {
+            row.classList.add('visible');
+        });
+    });
+</script>

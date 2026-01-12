@@ -1,0 +1,287 @@
+﻿@model restaurant_booking.data.Reservation
+@{
+    ViewData["Title"] = "Đặt Bàn";
+
+    // Helper function to format price without .00 for whole numbers
+    string FormatPrice(decimal price)
+    {
+        // Check if the price is a whole number
+        if (price == Math.Floor(price))
+        {
+            return price.ToString("N0"); // No decimals for whole numbers (e.g., 500,000)
+        }
+        return price.ToString("N2"); // Keep two decimals for non-whole numbers (e.g., 12.50)
+    }
+}
+
+<style>
+    .section {
+        margin: 100px auto 40px;
+    }
+
+    .menu-section {
+        margin-top: 30px;
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .menu-section h3 {
+        font-size: 1.5rem;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .menu-items-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        border: 1px solid #eee;
+    }
+
+    .menu-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        border-color: #007bff;
+    }
+
+    .menu-item label {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        cursor: pointer;
+        font-size: 1rem;
+        color: #444;
+    }
+
+    .menu-item input[type="checkbox"] {
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        margin-right: 12px;
+        border: 2px solid #ccc;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .menu-item input[type="checkbox"]:checked {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .menu-item input[type="checkbox"]:checked::after {
+        content: "✓";
+        position: absolute;
+        color: white;
+        font-size: 14px;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .quantity-input {
+        width: 50px;
+        margin-left: auto;
+        padding: 6px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 0.9rem;
+        transition: border 0.3s ease;
+    }
+
+    .quantity-input:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+    .submit-btn {
+        display: block;
+        width: 100%;
+        margin-top: 25px;
+        padding: 12px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+        background-color: #0069d9;
+        transform: translateY(-2px);
+    }
+
+    .total-cost-section {
+        margin-top: 30px;
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        text-align: right;
+    }
+
+    .total-cost-section h4 {
+        font-size: 1.3rem;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .total-cost-section p {
+        font-size: 1.1rem;
+        color: #555;
+        margin: 5px 0;
+    }
+
+    .total-cost-section .total {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #007bff;
+    }
+</style>
+<section id="book-a-table" class="book-a-table section">
+    <div class="container section-title" data-aos="fade-up">
+        <h2>BOOK A TABLE</h2>
+        <p>Select a table and service</p>
+    </div>
+    <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <form asp-action="Create" method="post" class="php-email-form" id="reservationForm">
+            <div class="row gy-4">
+                <!-- Table selection -->
+                <div class="col-lg-4 col-md-6">
+                    <label for="tableSelect">Select Table:</label>
+                    <select id="tableSelect" name="TableId" class="form-control" required>
+                        <option value="" disabled selected>-- Select a table --</option>
+                        @foreach (var table in ViewBag.Tables)
+                        {
+                            <option value="@table.Id" data-capacity="@table.Capacity">
+                                @table.TableNumber (Capacity: @table.Capacity)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Service selection -->
+                <div class="col-lg-4 col-md-6">
+                    <label for="serviceSelect">Select Service:</label>
+                    <select id="serviceSelect" name="ServiceId" class="form-control">
+                        <option value="" data-price="0">-- No service selected --</option>
+                        @foreach (var service in ViewBag.Services)
+                        {
+                            <option value="@service.Id" data-price="@service.Price">
+                                @service.Name - $@FormatPrice(service.Price) $
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Guest count (auto-filled) -->
+                <div class="col-lg-4 col-md-6">
+                    <label for="numGuests">Number of Guests:</label>
+                    <input type="number" id="numGuests" name="NumGuests" class="form-control" min="1" value="1" readonly required />
+                </div>
+
+                <!-- Date and time -->
+                <div class="col-lg-4 col-md-6">
+                    <label for="reservationTime">Reservation Time:</label>
+                    <input type="datetime-local" id="reservationTime" name="ReservationTime" class="form-control" required />
+                </div>
+
+                <!-- Special request -->
+                <div class="col-lg-12">
+                    <label for="specialRequest">Special Requests:</label>
+                    <textarea id="specialRequest" name="SpecialRequest" class="form-control" rows="4" placeholder="Enter any special requests"></textarea>
+                </div>
+
+                <!-- Order food option -->
+                <div class="col-lg-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="orderFoodCheckbox" name="OrderFood" value="true">
+                        <label class="form-check-label" for="orderFoodCheckbox">
+                            Order food now
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-3">
+                <button type="submit" class="btn btn-primary">Book Table</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Set the minimum time for ReservationTime to the current time
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        const reservationTimeInput = document.getElementById('reservationTime');
+        if (reservationTimeInput) {
+            reservationTimeInput.min = now.toISOString().slice(0, 16);
+        }
+
+        // Auto-fill number of guests based on table capacity
+        const tableSelect = document.getElementById("tableSelect");
+        if (tableSelect) {
+            tableSelect.addEventListener("change", function () {
+                const selectedOption = this.options[this.selectedIndex];
+                const capacity = selectedOption.getAttribute("data-capacity");
+                const guestInput = document.getElementById("numGuests");
+                if (guestInput) {
+                    guestInput.value = capacity || 1;
+                }
+            });
+        }
+
+        // Handle form submission
+        const reservationForm = document.getElementById("reservationForm");
+        if (reservationForm) {
+            reservationForm.addEventListener("submit", function (e) {
+                const orderFoodCheckbox = document.getElementById("orderFoodCheckbox");
+                if (orderFoodCheckbox && orderFoodCheckbox.checked) {
+                    // Form will submit normally to Create action
+                    // The server will handle saving reservation ID to session
+                } else {
+                    this.action = "@Url.Action("Index", "Home")";
+                }
+            });
+        }
+    });
+    document.querySelector(".php-email-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        console.log("Form submitted");
+        this.submit();
+    });
+</script>

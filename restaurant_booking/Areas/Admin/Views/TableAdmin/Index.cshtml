@@ -1,0 +1,168 @@
+﻿@model IEnumerable<restaurant_booking.data.Table>
+
+@{
+    ViewData["Title"] = "Table List";
+}
+
+<style>
+    .table-section {
+        padding: 40px 0;
+        background-color: #1a1a1a;
+        min-height: 100vh;
+    }
+
+    .table-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .section-heading {
+        color: #cda45e;
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 2rem;
+        text-align: center;
+        margin-bottom: 40px;
+        letter-spacing: 2px;
+    }
+
+    .btn-add {
+        margin: 0 auto 30px;
+        display: block;
+        width: 200px;
+        background: transparent;
+        border: 2px solid #cda45e;
+        color: rgba(255, 255, 255, 0.7);
+        text-transform: uppercase;
+        font-size: 14px;
+        padding: 8px 20px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .btn-add:hover {
+        background-color: #a67c47;
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(166, 124, 71, 0.3);
+    }
+
+    .table {
+        background-color: #333333;
+        color: #d1d1d1;
+        border-radius: 8px;
+        overflow: hidden;
+        width: 100%;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .table thead {
+        background-color: #c69963;
+        color: #ffffff;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+
+    .table th,
+    .table td {
+        padding: 15px;
+        vertical-align: middle;
+        border: none;
+    }
+
+    .table tbody tr {
+        transition: background-color 0.3s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: #444444;
+    }
+
+    .action-links {
+        display: flex;
+        gap: 10px;
+    }
+
+    .action-links a {
+        color: rgba(255, 255, 255, 0.7);
+        border: 2px solid #cda45e;
+        text-transform: uppercase;
+        font-size: 12px;
+        padding: 5px 15px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .action-links a:hover {
+        background-color: #a67c47;
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(166, 124, 71, 0.3);
+    }
+
+    .action-links a.delete {
+        color: #ff5555;
+        border: 2px solid #ff5555;
+    }
+
+    .action-links a.delete:hover {
+        background-color: #ff5555;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(255, 85, 85, 0.3);
+    }
+
+    .no-items-message {
+        color: #d1d1d1;
+        font-style: italic;
+        text-align: center;
+        font-size: 1.1rem;
+        margin-top: 40px;
+    }
+</style>
+
+<section class="table-section">
+    <div class="table-container">
+        <h1 class="section-heading">@ViewData["Title"]</h1>
+
+        <a href="@Url.Action("Create", "TableAdmin")" class="btn-add">Create New Table</a>
+
+        @if (!Model.Any())
+        {
+            <p class="no-items-message">There are currently no tables.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Table Number</th>
+                        <th>Capacity</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var table in Model)
+                    {
+                        <tr>
+                            <td>@(table.TableNumber ?? "N/A")</td>
+                            <td>@table.Capacity</td>
+                            <td>@(table.Status ?? "N/A")</td>
+                            <td>
+                                <div class="action-links">
+                                    <a href="@Url.Action("Details", "TableAdmin", new { id = table.Id })">Details</a>
+                                    <a href="@Url.Action("Edit", "TableAdmin", new { id = table.Id })">Edit</a>
+                                    <a href="@Url.Action("Delete", "TableAdmin", new { id = table.Id })" class="delete">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>

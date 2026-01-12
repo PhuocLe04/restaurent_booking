@@ -1,0 +1,156 @@
+﻿@model restaurant_booking.data.User
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: #121212;
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 900px;
+            margin: auto;
+            background-color: #1E1E1E;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .image-section {
+            flex: 1;
+            background: url('~/img/about-bg.jpg') no-repeat center center/cover;
+        }
+
+        .register-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .form-group {
+            width: 100%;
+            margin-bottom: 20px;
+            margin-left: -120px;
+            position: relative; /* For absolute positioning of error messages */
+            min-height: 50px; /* Reserve space to prevent layout shift */
+        }
+
+        input {
+            width: 430%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #333;
+            color: white;
+        }
+
+            input::placeholder {
+                color: #bbb;
+            }
+
+        .text-danger {
+            position: absolute;
+            top: 100%; /* Position below the input */
+            width: calc(600% - 120px); /* Match input width, adjusted for margin */
+            background-color: rgba(255, 99, 71, 0.2); /* Subtle red background */
+            color: #ff6347; /* Bright red text */
+            border-radius: 5px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 1; /* Ensure it appears above other elements */
+        }
+
+            .text-danger:not(:empty) {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        button {
+            background-color: #FFC107;
+            color: black;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 430%;
+            font-weight: bold;
+            margin-left: -120px;
+        }
+
+        a {
+            color: #FFC107;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="image-section">
+            <img src="~/img/about-bg.jpg" class="img-fluid about-img" alt="" width="500px" height="500px">
+        </div>
+        <div class="register-section">
+            <h2>Register</h2>
+            <p>Create a new account</p>
+            <form asp-action="Register" method="post">
+                <div class="form-group">
+                    <input asp-for="FullName" placeholder="Full Name" required />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <input asp-for="Email" type="email" placeholder="Email ID" required />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <input asp-for="Phone" type="tel" placeholder="Phone Number" required />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <input asp-for="PasswordHash" type="password" placeholder="Password" required />
+                    <span asp-validation-for="PasswordHash" class="text-danger"></span>
+                </div>
+                <button type="submit">Register</button>
+            </form>
+            <p>Already have an account? <a asp-action="Login">Login Now</a></p>
+        </div>
+    </div>
+
+    <!-- Client-side validation scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/additional-methods.min.js"></script>
+</body>
+</html>

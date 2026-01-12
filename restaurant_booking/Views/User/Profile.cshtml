@@ -1,0 +1,175 @@
+﻿@model restaurant_booking.data.User
+
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<style>
+.profile-container {
+    max-width: 800px;
+    margin: 120px auto 40px;
+    padding: 40px;
+    background: linear-gradient(145deg, #0a0a0a, #1a1a1a);
+    border: 1px solid #2a2a2a;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-family: 'Georgia', serif;
+}
+
+.profile-title {
+    font-size: 2.8rem;
+    font-weight: 400;
+    color: #d4af37;
+    text-align: left;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.profile-title::before {
+    content: "INFORMATION";
+    display: block;
+    font-size: 0.9rem;
+    color: #e0e0e0;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    font-family: 'Arial', sans-serif;
+}
+
+.profile-info {
+    margin-bottom: 50px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 0;
+    border-bottom: 1px solid #2a2a2a;
+    transition: background 0.3s ease;
+}
+
+.info-row:hover {
+    background: rgba(212, 175, 55, 0.05);
+}
+
+.info-label {
+    font-weight: 400;
+    color: #e0e0e0;
+    text-transform: uppercase;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+}
+
+.info-value {
+    font-weight: 300;
+    color: #b0b0b0;
+    font-size: 1.1rem;
+    font-style: italic;
+}
+
+.profile-actions {
+    text-align: center;
+}
+
+.btn {
+    padding: 12px 35px;
+    font-size: 1rem;
+    text-transform: uppercase;
+    border-radius: 25px;
+    margin: 0 15px;
+    transition: all 0.4s ease;
+    border: 1px solid #d4af37;
+    background: linear-gradient(145deg, #d4af37, #b8972e);
+    color: #000;
+    letter-spacing: 1px;
+    font-family: 'Arial', sans-serif;
+    box-shadow: 0 4px 10px rgba(212, 175, 55, 0.3);
+}
+
+.btn:hover {
+    background: linear-gradient(145deg, #b8972e, #d4af37);
+    color: #000;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(212, 175, 55, 0.5);
+}
+
+.btn-edit {
+    background: transparent;
+    color: #d4af37;
+    border: 1px solid #d4af37;
+    box-shadow: none;
+}
+
+.btn-edit:hover {
+    background: linear-gradient(145deg, #d4af37, #b8972e);
+    color: #000;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(212, 175, 55, 0.5);
+}
+
+.btn-change-password {
+    padding: 12px 35px;
+    border: 1px solid #d4af37;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    background: transparent;
+    color: #d4af37;
+    letter-spacing: 1px;
+    font-family: 'Arial', sans-serif;
+}
+
+.btn-change-password:hover {
+    background: linear-gradient(145deg, #d4af37, #b8972e);
+    color: #000;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(212, 175, 55, 0.5);
+}
+
+.alert-success {
+    background: #1a1a1a;
+    color: #e0e0e0;
+    padding: 12px;
+    border-radius: 0;
+    margin-bottom: 25px;
+    text-align: center;
+    border: 1px solid #d4af37;
+    font-family: 'Georgia', serif;
+    font-style: italic;
+}
+</style>
+
+<div class="profile-container">
+    <h2 class="profile-title">Profile</h2>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">@TempData["Message"]</div>
+    }
+
+    <div class="profile-info">
+        <div class="info-row">
+            <span class="info-label">Full Name:</span>
+            <span class="info-value">@Model.FullName</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Email:</span>
+            <span class="info-value">@Model.Email</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Phone Number:</span>
+            <span class="info-value">@Model.Phone</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Created At:</span>
+            <span class="info-value">@Model.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</span>
+        </div>
+    </div>
+
+    <div class="profile-actions">
+        <a class="btn btn-edit" href="@Url.Action("Edit")">Edit Profile</a>
+        <a class="btn btn-change-password" href="@Url.Action("ChangePassword")">Change Password</a>
+    </div>
+</div>
